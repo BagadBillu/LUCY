@@ -25,6 +25,21 @@ npm run dev
 Open http://localhost:5173. The site starts in **sandbox mode**: you can sign up, fill a test profile, place orders and "pay"
 on a simulated gateway, but no money moves and no exchange is called.
 
+## Open it on your phone
+
+1. Connect your phone and laptop to the **same Wi-Fi**.
+2. Run `npm run dev` on the laptop. Vite prints two addresses, for example:
+   ```
+   ➜  Local:   http://localhost:5173/
+   ➜  Network: http://192.168.1.7:5173/
+   ```
+3. Type the **Network** address into your phone's browser (Chrome / Safari).
+
+If the phone can't load it, Windows is probably blocking it: when Windows asks "Allow Node.js to communicate on networks", allow
+**Private networks**. Or go to Windows Security → Firewall → Allow an app → tick Node.js for Private. Also make sure the Wi-Fi is set
+to "Private" (not "Public") in Windows network settings. Some office/hotel Wi-Fi blocks devices from seeing each other; a phone
+hotspot from another phone works as a fallback.
+
 ## Where to edit things
 
 | What | File |
