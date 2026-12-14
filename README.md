@@ -8,6 +8,13 @@ Clients can sign up, complete their investor profile, and invest in mutual funds
 - `client/` — React 18 + Vite website (all pages, calculators, fund explorer, invest flow, portfolio)
 - `server/` — Node.js + Express API (accounts, investor onboarding, orders, SIPs, mandates, exchange adapters)
 
+## Quickest start on Windows
+
+1. Install **Node.js LTS** from https://nodejs.org (one time).
+2. Put the project in `C:\Users\Admin\Documents\ALPHAMONEYPLANT`.
+3. Double-click **`START-WEBSITE.bat`**. The first run installs packages; then the site opens at http://localhost:5173.
+4. To edit: open VS Code → File → Open Folder → `ALPHAMONEYPLANT`.
+
 ## Run it on your laptop (VS Code)
 
 You need **Node.js 20 or newer** (https://nodejs.org) and **Git**.
