@@ -1,6 +1,6 @@
-# Alpha Money Plant
+# Alpha Moneyplant
 
-Website and self-service investing platform for **Alpha Money Plant**, an AMFI-registered Mutual Fund Distributor.
+Website and self-service investing platform for **Alpha Moneyplant**, an AMFI-registered Mutual Fund Distributor.
 
 Clients can sign up, complete their investor profile, and invest in mutual funds on their own (SIP or lumpsum), routed through
 **BSE StAR MF** or **NSE NMF II**. Every charge and the distributor commission are shown before they confirm.
@@ -29,7 +29,9 @@ on a simulated gateway, but no money moves and no exchange is called.
 
 | What | File |
 |---|---|
-| Business name, ARNs, phone, email, address, broker partner | `client/src/config/site.js` |
+| Business name, ARNs, phone, email, address, stats, testimonials, AMC list, broker partner | `client/src/config/site.js` |
+| Service pages text | `client/src/config/services.js` |
+| Who can open the Admin panel | `server/.env` → `ADMIN_EMAILS` |
 | Commission ranges shown to clients | `client/src/config/site.js` → `COMMISSION_RANGES` |
 | ARN / EUIN sent with orders, exchange mode, credentials | `server/.env` |
 | Colours and fonts | `client/src/styles.css` (top of file) |
@@ -37,9 +39,17 @@ on a simulated gateway, but no money moves and no exchange is called.
 
 ## Pages
 
-Home · Mutual Funds (live search over all AMFI schemes) · Fund detail (NAV chart, 1Y/3Y/5Y returns) · Calculators (SIP,
-step-up SIP, lumpsum, goal, SWP) · Stocks · Charges & commissions · Disclosures · About · Contact · Sign up / Log in ·
-Invest (profile → order → payment) · My Portfolio (holdings, SIPs with cancel, order history).
+- **Home**: hero with SIP estimate, stats, services, goal planner, savings vs FD vs gold vs MF illustration, 4-step approach,
+  AMC partners, FAQ, call-back form
+- **Services**: Mutual Funds, PMS, SIF, AIF, Insurance, Bonds, Corporate FDs, Child Education Planning, NPS (each with an
+  enquiry form). Edit the text in `client/src/config/services.js`.
+- **Mutual Funds**: search all ~38,000 AMFI schemes; fund detail with NAV chart and 1Y/3Y/5Y returns
+- **Tools**: Calculators (SIP, step-up SIP, lumpsum, goal, crorepati, SWP, STP, EMI), Top funds by category, Risk profile,
+  Financial health check, Useful links
+- **Stocks**, **Charges & commissions**, **Disclosures**, **Investor grievance redressal**, **About**, **Contact**
+- **Client area**: Sign up / Log in, Invest (profile → order → payment), My Portfolio (holdings, SIPs with cancel, orders)
+- **Admin panel** (`/admin`): every enquiry (with call/WhatsApp links and status), client, order and SIP. To get access,
+  put your email in `ADMIN_EMAILS` in `server/.env`, restart, and sign up / log in with that email.
 
 ## Going live: checklist
 

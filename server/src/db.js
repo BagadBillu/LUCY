@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 
 const DIR = path.resolve(process.cwd(), 'data');
 const FILE = path.join(DIR, 'db.json');
-const EMPTY = { users: [], investors: [], mandates: [], orders: [], sips: [] };
+const EMPTY = { users: [], investors: [], mandates: [], orders: [], sips: [], enquiries: [] };
 
 let state = load();
 

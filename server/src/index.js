@@ -8,9 +8,12 @@ import authRoutes from './routes/auth.js';
 import fundRoutes from './routes/funds.js';
 import investorRoutes from './routes/investor.js';
 import orderRoutes from './routes/orders.js';
+import enquiryRoutes from './routes/enquiries.js';
+import adminRoutes from './routes/admin.js';
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json({ limit: '100kb' }));
 
@@ -29,6 +32,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/funds', fundRoutes);
 app.use('/api/investor', investorRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/enquiries', enquiryRoutes);
+app.use('/api/admin', adminRoutes);
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // In production, serve the built React app from the same server.
@@ -45,5 +50,5 @@ app.use((err, _req, res, _next) => {
 });
 
 app.listen(config.port, () => {
-  console.log(`Alpha Money Plant API on http://localhost:${config.port}  (exchange mode: ${config.exchangeMode})`);
+  console.log(`Alpha Moneyplant API on http://localhost:${config.port}  (exchange mode: ${config.exchangeMode})`);
 });

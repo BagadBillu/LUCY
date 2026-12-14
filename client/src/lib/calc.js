@@ -54,3 +54,39 @@ export function swp(corpus, monthlyWithdrawal, annualRatePct, years) {
 
 // CAGR between two NAVs
 export const cagr = (start, end, years) => (Math.pow(end / start, 1 / years) - 1) * 100;
+
+// Monthly SIP needed to build a target corpus, after counting existing savings
+export function crorepati(target, years, annualRatePct, existing = 0) {
+  const fvExisting = existing * Math.pow(1 + annualRatePct / 100, years);
+  const gap = Math.max(target - fvExisting, 0);
+  const n = Math.round(years * 12);
+  const i = annualRatePct / 100 / 12;
+  const monthly = gap === 0 ? 0 : i === 0 ? gap / n : gap / (((Math.pow(1 + i, n) - 1) / i) * (1 + i));
+  return { monthly, fvExisting, invested: monthly * n + existing };
+}
+
+// Systematic Transfer Plan: lumpsum parked in a source (e.g. liquid) fund,
+// a fixed amount moved monthly into a target (e.g. equity) fund.
+export function stp(lumpsum, monthlyTransfer, sourceRatePct, targetRatePct, months) {
+  const si = sourceRatePct / 100 / 12;
+  const ti = targetRatePct / 100 / 12;
+  let src = lumpsum;
+  let tgt = 0;
+  let transferred = 0;
+  for (let m = 0; m < months; m++) {
+    src *= 1 + si;
+    const t = Math.min(monthlyTransfer, src);
+    src -= t;
+    tgt = (tgt + t) * (1 + ti);
+    transferred += t;
+  }
+  return { source: src, target: tgt, total: src + tgt, transferred };
+}
+
+// Loan EMI (reducing balance)
+export function emi(principal, annualRatePct, years) {
+  const n = Math.round(years * 12);
+  const i = annualRatePct / 100 / 12;
+  const e = i === 0 ? principal / n : (principal * i * Math.pow(1 + i, n)) / (Math.pow(1 + i, n) - 1);
+  return { emi: e, total: e * n, interest: e * n - principal };
+}

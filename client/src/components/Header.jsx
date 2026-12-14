@@ -5,8 +5,9 @@ import { useApp } from './AppContext.jsx';
 import { SITE } from '../config/site.js';
 
 const LINKS = [
+  ['/services', 'Services'],
   ['/mutual-funds', 'Mutual Funds'],
-  ['/calculators', 'Calculators'],
+  ['/tools', 'Tools'],
   ['/stocks', 'Stocks'],
   ['/charges', 'Charges'],
   ['/about', 'About'],
@@ -26,7 +27,7 @@ export default function Header() {
       <div className="topbar">
         <div className="container">
           <span>AMFI-registered Mutual Fund Distributor · {SITE.distributors.map((d) => d.arn).join(' · ')}</span>
-          <span>{SITE.phone} · {SITE.email}</span>
+          <span><a href={`tel:${SITE.phone.replace(/\s/g, '')}`} style={{ color: 'inherit' }}>{SITE.phone}</a> · <a href={`mailto:${SITE.email}`} style={{ color: 'inherit' }}>{SITE.email}</a></span>
         </div>
       </div>
       {meta?.mode === 'mock' && (
@@ -46,6 +47,7 @@ export default function Header() {
           <div className="nav-cta">
             {user ? (
               <>
+                {user.isAdmin && <Link to="/admin" className="btn btn-ghost btn-sm">Admin</Link>}
                 <Link to="/dashboard" className="btn btn-outline btn-sm">My Portfolio</Link>
                 <button className="btn btn-ghost btn-sm" onClick={logout}>Log out</button>
               </>

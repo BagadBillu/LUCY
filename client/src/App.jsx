@@ -16,6 +16,14 @@ import About from './pages/About.jsx';
 import Contact from './pages/Contact.jsx';
 import Auth from './pages/Auth.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Admin from './pages/Admin.jsx';
+import Grievance from './pages/Grievance.jsx';
+import Tools from './pages/Tools.jsx';
+import TopFunds from './pages/TopFunds.jsx';
+import RiskProfile from './pages/RiskProfile.jsx';
+import FinancialHealth from './pages/FinancialHealth.jsx';
+import UsefulLinks from './pages/UsefulLinks.jsx';
+import { ServicesIndex, ServiceDetail } from './pages/Services.jsx';
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -39,6 +47,14 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/mutual-funds" element={<MutualFunds />} />
           <Route path="/mutual-funds/:code" element={<FundDetail />} />
+          <Route path="/services" element={<ServicesIndex />} />
+          <Route path="/services/:slug" element={<ServiceDetail />} />
+          <Route path="/tools" element={<Tools />} />
+          <Route path="/tools/top-funds" element={<TopFunds />} />
+          <Route path="/tools/risk-profile" element={<RiskProfile />} />
+          <Route path="/tools/financial-health" element={<FinancialHealth />} />
+          <Route path="/tools/useful-links" element={<UsefulLinks />} />
+          <Route path="/grievance" element={<Grievance />} />
           <Route path="/calculators" element={<Calculators />} />
           <Route path="/stocks" element={<Stocks />} />
           <Route path="/charges" element={<Charges />} />
@@ -50,6 +66,7 @@ export default function App() {
           <Route path="/invest" element={<RequireAuth><Invest /></RequireAuth>} />
           <Route path="/pay/:id" element={<RequireAuth><Pay /></RequireAuth>} />
           <Route path="/dashboard" element={<RequireAuth><Dashboard /></RequireAuth>} />
+          <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

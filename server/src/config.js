@@ -6,6 +6,7 @@ export const config = {
   port: Number(env.PORT || 4000),
   production: env.NODE_ENV === 'production',
   jwtSecret: env.JWT_SECRET || 'dev-only-secret-change-me',
+  adminEmails: (env.ADMIN_EMAILS || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
   corsOrigin: (env.CORS_ORIGIN || 'http://localhost:5173').split(',').map((s) => s.trim()),
   exchangeMode: env.EXCHANGE_MODE === 'live' ? 'live' : 'mock',
   defaultExchange: env.DEFAULT_EXCHANGE === 'NSE' ? 'NSE' : 'BSE',

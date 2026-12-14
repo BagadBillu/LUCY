@@ -20,4 +20,10 @@ export function requireAuth(req, res, next) {
   }
 }
 
-export const publicUser = ({ passwordHash, ...u }) => u;
+export const isAdmin = (user) => config.adminEmails.includes(user.email);
+
+export function requireAdmin(req, res, next) {
+  requireAuth(req, res, () => (isAdmin(req.user) ? next() : res.status(403).json({ error: 'Admins only.' })));
+}
+
+export const publicUser = ({ passwordHash, ...u }) => ({ ...u, isAdmin: isAdmin(u) });

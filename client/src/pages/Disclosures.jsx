@@ -9,7 +9,7 @@ export default function Disclosures() {
         <div className="container prose" style={{ maxWidth: 860 }}>
           <h2>Registration</h2>
           <ul>
-            {SITE.distributors.map((d) => <li key={d.name}><strong>{d.name}</strong> — AMFI Registration No. {d.arn}, valid till {d.validTill}</li>)}
+            {SITE.distributors.map((d) => <li key={d.arn}><strong>{d.name}</strong>: AMFI Registration No. {d.arn}, valid {d.validFrom} to {d.validTill}</li>)}
           </ul>
           <p>We are Mutual Fund Distributors registered with the Association of Mutual Funds in India (AMFI). We are not SEBI-registered Investment Advisers.</p>
 
@@ -34,7 +34,7 @@ export default function Disclosures() {
 
           <h2>Grievance redressal</h2>
           <ol>
-            <li>Write to our grievance officer, {SITE.grievance.officer}, at <a href={`mailto:${SITE.grievance.email}`}>{SITE.grievance.email}</a>. We aim to respond within 7 working days.</li>
+            <li>Write to our {SITE.grievance.officer} at <a href={`mailto:${SITE.grievance.email}`}>{SITE.grievance.email}</a>. We aim to respond within 7 working days.</li>
             <li>If unresolved, contact the investor service desk of the concerned AMC.</li>
             <li>You may also lodge a complaint on SEBI SCORES (scores.sebi.gov.in) or use the SMART ODR portal (smartodr.in).</li>
           </ol>

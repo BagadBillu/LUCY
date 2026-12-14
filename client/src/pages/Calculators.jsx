@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import PageHead from '../components/PageHead.jsx';
-import { sipFutureValue, stepUpSip, lumpsumFutureValue, goalSip, swp } from '../lib/calc.js';
+import { sipFutureValue, stepUpSip, lumpsumFutureValue, goalSip, swp, crorepati, stp, emi } from '../lib/calc.js';
 import { rupees, compact } from '../lib/format.js';
 
 function Slider({ label, value, set, min, max, step = 1, prefix = '', suffix = '' }) {
@@ -32,7 +32,7 @@ function Donut({ a, b }) {
   );
 }
 
-function Result({ rows, big, bigLabel, invested, gain }) {
+function Result({ rows, big, bigLabel, invested, gain, cta = true }) {
   return (
     <div className="card">
       {invested != null && <Donut a={invested} b={Math.max(gain, 0)} />}
@@ -47,7 +47,7 @@ function Result({ rows, big, bigLabel, invested, gain }) {
       <div style={{ marginTop: '1rem' }}>
         {rows.map(([k, v]) => <div className="kv" key={k}><span>{k}</span><strong>{v}</strong></div>)}
       </div>
-      <Link to="/mutual-funds" className="btn btn-primary btn-block" style={{ marginTop: '1.25rem' }}>Find a fund</Link>
+      {cta && <Link to="/mutual-funds" className="btn btn-primary btn-block" style={{ marginTop: '1.25rem' }}>Find a fund</Link>}
     </div>
   );
 }
@@ -136,11 +136,66 @@ function SwpCalc() {
   );
 }
 
-const TABS = [['SIP', SipCalc], ['Step-up SIP', StepUpCalc], ['Lumpsum', LumpsumCalc], ['Goal planner', GoalCalc], ['SWP', SwpCalc]];
+function CrorepatiCalc() {
+  const [t, setT] = useState(10000000); const [y, setY] = useState(20); const [r, setR] = useState(12); const [e, setE] = useState(0);
+  const res = crorepati(t, y, r, e);
+  return (
+    <div className="calc">
+      <div className="card">
+        <Slider label="Target corpus" value={t} set={setT} min={1000000} max={500000000} step={500000} prefix="₹" />
+        <Slider label="Years to reach it" value={y} set={setY} min={1} max={40} suffix=" yrs" />
+        <Slider label="Expected return (p.a.)" value={r} set={setR} min={1} max={30} step={0.5} suffix="%" />
+        <Slider label="Savings you already have" value={e} set={setE} min={0} max={50000000} step={50000} prefix="₹" />
+      </div>
+      <Result bigLabel="Monthly SIP needed" big={rupees(res.monthly)}
+        rows={[['Target', compact(t)], ['Existing savings will grow to', compact(res.fvExisting)], ['Total you will invest', compact(res.invested)]]} />
+    </div>
+  );
+}
+
+function StpCalc() {
+  const [l, setL] = useState(1000000); const [m, setM] = useState(50000); const [sr, setSr] = useState(6.5); const [tr, setTr] = useState(12); const [n, setN] = useState(20);
+  const res = stp(l, m, sr, tr, n);
+  return (
+    <div className="calc">
+      <div className="card">
+        <Slider label="Lumpsum in source fund" value={l} set={setL} min={10000} max={50000000} step={10000} prefix="₹" />
+        <Slider label="Monthly transfer" value={m} set={setM} min={1000} max={5000000} step={1000} prefix="₹" />
+        <Slider label="Transfer period" value={n} set={setN} min={1} max={120} suffix=" months" />
+        <Slider label="Source fund return (p.a.)" value={sr} set={setSr} min={1} max={15} step={0.5} suffix="%" />
+        <Slider label="Target fund return (p.a.)" value={tr} set={setTr} min={1} max={30} step={0.5} suffix="%" />
+      </div>
+      <Result bigLabel="Total value at the end" big={compact(res.total)} invested={l} gain={res.total - l}
+        rows={[['Left in source fund', rupees(res.source)], ['Value in target fund', rupees(res.target)], ['Total transferred', rupees(res.transferred)]]} />
+    </div>
+  );
+}
+
+function EmiCalc() {
+  const [p, setP] = useState(2500000); const [r, setR] = useState(8.75); const [y, setY] = useState(20);
+  const res = emi(p, r, y);
+  return (
+    <div className="calc">
+      <div className="card">
+        <Slider label="Loan amount" value={p} set={setP} min={10000} max={100000000} step={10000} prefix="₹" />
+        <Slider label="Interest rate (p.a.)" value={r} set={setR} min={1} max={25} step={0.05} suffix="%" />
+        <Slider label="Tenure" value={y} set={setY} min={1} max={30} suffix=" yrs" />
+      </div>
+      <Result bigLabel="Monthly EMI" big={rupees(res.emi)} invested={p} gain={res.interest} cta={false}
+        rows={[['Total interest', rupees(res.interest)], ['Total payment', rupees(res.total)]]} />
+    </div>
+  );
+}
+
+const TABS = [
+  ['sip', 'SIP', SipCalc], ['stepup', 'Step-up SIP', StepUpCalc], ['lumpsum', 'Lumpsum', LumpsumCalc], ['goal', 'Goal planner', GoalCalc],
+  ['crorepati', 'Crorepati', CrorepatiCalc], ['swp', 'SWP', SwpCalc], ['stp', 'STP', StpCalc], ['emi', 'EMI', EmiCalc],
+];
 
 export default function Calculators() {
-  const [tab, setTab] = useState(0);
-  const Comp = TABS[tab][1];
+  const [params, setParams] = useSearchParams();
+  const tab = Math.max(0, TABS.findIndex((t) => t[0] === params.get('tab')));
+  const Comp = TABS[tab][2];
   return (
     <>
       <PageHead eyebrow="Plan your money" title="Investment calculators">
@@ -149,7 +204,7 @@ export default function Calculators() {
       <section className="section-sm">
         <div className="container">
           <div className="seg" style={{ marginBottom: '1.5rem', flexWrap: 'wrap' }}>
-            {TABS.map(([t], i) => <button key={t} className={tab === i ? 'on' : ''} onClick={() => setTab(i)}>{t}</button>)}
+            {TABS.map(([id, t], i) => <button key={id} className={tab === i ? 'on' : ''} onClick={() => setParams({ tab: id }, { replace: true })}>{t}</button>)}
           </div>
           <Comp />
           <p className="small muted" style={{ marginTop: '1.25rem' }}>
