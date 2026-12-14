@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import PageHead from '../components/PageHead.jsx';
 import EnquiryForm from '../components/EnquiryForm.jsx';
 import { SITE } from '../config/site.js';
@@ -25,7 +26,7 @@ export default function Contact() {
               <p className="muted" style={{ margin: 0 }}>{SITE.address}</p>
               {SITE.mapsUrl && <a href={SITE.mapsUrl} target="_blank" rel="noreferrer" className="small">Open in Google Maps ↗</a>}
             </div>
-            <div className="card"><h3>Grievances</h3><p className="muted small" style={{ margin: 0 }}>See our <a href="/grievance">grievance redressal process</a>.</p></div>
+            <div className="card"><h3>Grievances</h3><p className="muted small" style={{ margin: 0 }}>See our <Link to="/grievance">grievance redressal process</Link>.</p></div>
           </div>
         </div>
       </section>

@@ -57,6 +57,10 @@ export default function Invest() {
   const loadInvestor = () => api('/investor').then((d) => { setInvestor(d.investor); setMandates(d.mandates); });
 
   useEffect(() => { loadInvestor().catch((e) => setError(e.message)); }, []);
+  useEffect(() => {
+    const t = params.get('type');
+    if (t === 'SIP' || t === 'LUMPSUM') setType(t);
+  }, [params]);
   useEffect(() => { if (meta?.defaultExchange) setExchange(meta.defaultExchange); }, [meta]);
   useEffect(() => {
     setFund(null);

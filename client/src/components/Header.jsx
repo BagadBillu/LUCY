@@ -30,6 +30,11 @@ export default function Header() {
           <span><a href={`tel:${SITE.phone.replace(/\s/g, '')}`} style={{ color: 'inherit' }}>{SITE.phone}</a> · <a href={`mailto:${SITE.email}`} style={{ color: 'inherit' }}>{SITE.email}</a></span>
         </div>
       </div>
+      {meta?.mode === 'demo' && (
+        <div className="sandbox-banner">
+          Demo preview: sign-ups and orders are simulated and saved only on this device. Fund data as of {meta.snapshotDate} where live data is unavailable.
+        </div>
+      )}
       {meta?.mode === 'mock' && (
         <div className="sandbox-banner">
           Sandbox mode: orders are simulated and no money moves. Switch <code>EXCHANGE_MODE=live</code> once BSE/NSE credentials are connected.

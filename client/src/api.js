@@ -1,9 +1,16 @@
-const TOKEN_KEY = 'amp_token';
+import { storage } from './storage.js';
 
-export const getToken = () => localStorage.getItem(TOKEN_KEY);
-export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
+const TOKEN_KEY = 'amp_token';
+const DEMO = import.meta.env.VITE_DEMO === '1';
+
+export const getToken = () => storage.get(TOKEN_KEY);
+export const setToken = (t) => (t ? storage.set(TOKEN_KEY, t) : storage.remove(TOKEN_KEY));
 
 export async function api(path, { method = 'GET', body } = {}) {
+  if (DEMO) {
+    const { demoApi } = await import('./demo/demoApi.js');
+    return demoApi(path, method, body ? JSON.parse(JSON.stringify(body)) : {}, getToken());
+  }
   const headers = { 'Content-Type': 'application/json' };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;

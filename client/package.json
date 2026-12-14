@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:demo": "vite build --mode demo && node scripts/inline-demo.mjs",
+    "demo:snapshot": "node scripts/demo-snapshot.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

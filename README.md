@@ -40,6 +40,13 @@ If the phone can't load it, Windows is probably blocking it: when Windows asks "
 to "Private" (not "Public") in Windows network settings. Some office/hotel Wi-Fi blocks devices from seeing each other; a phone
 hotspot from another phone works as a fallback.
 
+## Single-file demo (no server)
+
+`npm run build:demo -w client` creates `client/dist-demo/alpha-moneyplant-demo.html`: the whole site in one file that runs in
+any browser, phone included, with no server. Sign-ups, orders and enquiries are simulated and stored only on that device. Fund
+data is fetched live where possible, with a built-in snapshot as fallback (refresh it with `npm run demo:snapshot -w client`).
+Good for showing the design to family or clients before the site goes live.
+
 ## Where to edit things
 
 | What | File |
