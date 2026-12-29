@@ -53,13 +53,14 @@ test('changing or resetting a password signs out every other device', async () =
   const t = await w.client(1);
   is(await w.post('/auth/password', { current: 'bad', password: 'Other-Tree-88' }, t), 400);
   const next = is(await w.post('/auth/password', { current: 'Green-Tree-77', password: 'Other-Tree-88' }, t), 200);
-  is(await w.get('/auth/me', t), 401); is(await w.get('/auth/me', next.token), 200);
+  is(await w.get('/portfolio', t), 401); is(await w.get('/portfolio', next.token), 200);
+  assert.equal((await w.get('/auth/me', t)).user, null); assert.ok((await w.get('/auth/me', next.token)).user.id);
   const [known, unknown] = [await w.post('/auth/forgot', { username: 'c1@example.com' }), await w.post('/auth/forgot', { username: 'zz@example.com' })];
   assert.equal(known.message, unknown.message); assert.equal(mails.length, 1); // same answer for both
   const token = /token=([a-f0-9]+)/.exec(mails[0].text)[1];
   assert.ok(!w.saved().includes(token), 'the link itself is not stored');
   is(await w.post('/auth/reset', { token, password: 'weak' }), 400); is(await w.post('/auth/reset', { token, password: 'Third-Tree-99' }), 200);
-  is(await w.post('/auth/reset', { token, password: 'Fourth-Tree-11' }), 400, /expired/); is(await w.get('/auth/me', next.token), 401);
+  is(await w.post('/auth/reset', { token, password: 'Fourth-Tree-11' }), 400, /expired/); is(await w.get('/portfolio', next.token), 401); assert.equal((await w.get('/auth/me', next.token)).user, null);
   await w.post('/auth/forgot', { username: 'c1@example.com' }); w.goto('2026-12-29T07:30:00Z');
   is(await w.post('/auth/reset', { token: /token=([a-f0-9]+)/.exec(mails[1].text)[1], password: 'Fifth-Tree-12' }), 400, /expired/);
 });

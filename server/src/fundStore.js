@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseNavAll, parseSchemeMaster, parseNavHistory, buildFundList, trailingReturn } from '../../shared/amfi.js';
-import { fromMfapi, withLatest, navOnOrAfter } from '../../shared/nav.js';
+import { fromMfapi, trimAtBreak, withLatest, navOnOrAfter } from '../../shared/nav.js';
 import { addDays, addYears, daysBetween, toAmfiDate } from '../../shared/dates.js';
 
 const AMFI = 'https://portal.amfiindia.com';
@@ -33,8 +33,11 @@ export function createFundStore({ dataDir, log = console.log, offline = false, f
   else if (fs.existsSync(SNAPSHOT)) use({ ...JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')), source: 'snapshot' });
 
   // ── NAVs from 1, 3 and 5 years ago ── only the days not already on disk are downloaded.
-  async function anchors(asOf, codes) {
-    const store = read('anchors.json') || {};
+  // When fund houses merge, AMFI gives a scheme a new code, but its ISIN stays the same.
+  // Older prices are then found by ISIN, and `was` remembers the earlier code.
+  async function anchors(asOf, funds) {
+    const store = read('old-navs.json') || {};
+    store.was ||= {};
     await Promise.all(YEARS.map(async (y) => {
       const to = addYears(asOf, -y);
       const from = addDays(to, -9);
@@ -44,14 +47,19 @@ export function createFundStore({ dataDir, log = console.log, offline = false, f
       const navs = covered ? have.navs : {};
       if (start <= to) {
         const text = await fetchText(`${AMFI}/DownloadNAVHistoryReport_Po.aspx?frmdt=${toAmfiDate(start)}&todt=${toAmfiDate(to)}`, 90000);
-        const map = parseNavHistory(text);
-        if (!covered && map.size < 1000) throw new Error('AMFI history file looks incomplete');
-        for (const [code, list] of map) if (codes.has(code)) navs[code] = [...(navs[code] || []), ...list.map((p) => [p.date, p.nav])];
+        const { prices, codeOf } = parseNavHistory(text);
+        if (!covered && prices.size < 1000) throw new Error('AMFI history file looks incomplete');
+        for (const { code, isin } of funds) {
+          const before = prices.has(code) ? null : codeOf.get(isin);
+          const list = prices.get(before || code);
+          if (list) navs[code] = [...(navs[code] || []), ...list.map((p) => [p.date, p.nav])];
+          if (before) store.was[code] = before;
+        }
       }
       for (const code of Object.keys(navs)) navs[code] = navs[code].filter(([d]) => d >= addDays(from, -3));
       store[y] = { from: covered ? (have.from > addDays(from, -3) ? have.from : addDays(from, -3)) : from, to: covered && have.to > to ? have.to : to, navs };
     }));
-    write('anchors.json', store);
+    write('old-navs.json', store);
     return store;
   }
 
@@ -89,13 +97,13 @@ export function createFundStore({ dataDir, log = console.log, offline = false, f
     let returnsAsOf = state.returnsAsOf;
     let withReturns;
     try {
-      const store = await anchors(asOf, new Set(funds.map((f) => f.code)));
-      withReturns = funds.map((f) => ({ ...f, ...Object.fromEntries(YEARS.map((y) => [`r${y}`, trailingReturn(f, (store[y].navs[f.code] || []).map(([date, nav]) => ({ date, nav })), y)])) }));
+      const store = await anchors(asOf, funds);
+      withReturns = funds.map((f) => ({ ...f, ...(store.was[f.code] ? { was: store.was[f.code] } : {}), ...Object.fromEntries(YEARS.map((y) => [`r${y}`, trailingReturn(f, (store[y].navs[f.code] || []).map(([date, nav]) => ({ date, nav })), y)])) }));
       returnsAsOf = asOf;
     } catch (e) {
       // Keep the last correct returns (with their own date) and try again later.
       log(`Fund returns not refreshed: ${e.message}`);
-      withReturns = funds.map((f) => ({ ...f, r1: byCode.get(f.code)?.r1 ?? null, r3: byCode.get(f.code)?.r3 ?? null, r5: byCode.get(f.code)?.r5 ?? null }));
+      withReturns = funds.map((f) => ({ ...f, ...(byCode.get(f.code)?.was ? { was: byCode.get(f.code).was } : {}), r1: byCode.get(f.code)?.r1 ?? null, r3: byCode.get(f.code)?.r3 ?? null, r5: byCode.get(f.code)?.r5 ?? null }));
     }
     use({ asOf, returnsAsOf, source: 'amfi', at: now(), funds: withReturns, navs });
     write('funds.json', state);
@@ -120,10 +128,15 @@ export function createFundStore({ dataDir, log = console.log, offline = false, f
   // ── Full price history of one fund (for charts) ──
   const cache = new Map();
   const waiting = new Map();
-  async function fetchHistory(code) {
+  async function fetchOne(code) {
     for (let attempt = 0; ; attempt++) {
       try { return fromMfapi(JSON.parse(await fetchText(`https://api.mfapi.in/mf/${code}`, 9000))); } catch (e) { if (attempt >= 1) throw e; }
     }
+  }
+  async function fetchHistory(code) {
+    const before = byCode.get(code)?.was;
+    const [own, older] = await Promise.all([fetchOne(code), before ? fetchOne(before).catch(() => []) : []]);
+    return own.length ? trimAtBreak([...older.filter((p) => p.date < own[0].date), ...own]) : own;
   }
   async function rawHistory(code) {
     const hit = cache.get(code);

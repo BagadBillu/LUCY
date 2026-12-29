@@ -1,31 +1,33 @@
-import { storage } from './storage.js';
-
-const TOKEN_KEY = 'amp_token';
-const DEMO = import.meta.env.VITE_DEMO === '1';
-
-export const getToken = () => storage.get(TOKEN_KEY);
-export const setToken = (t) => (t ? storage.set(TOKEN_KEY, t) : storage.remove(TOKEN_KEY));
-
-export async function api(path, { method = 'GET', body } = {}) {
-  if (DEMO) {
-    const { demoApi } = await import('./demo/demoApi.js');
-    return demoApi(path, method, body ? JSON.parse(JSON.stringify(body)) : {}, getToken());
+// One small function for every request to the server.
+export class ApiError extends Error {
+  constructor(status, body) {
+    super(body?.error || (status === 429 ? 'Too many tries. Please wait a few minutes and try again.' : 'Something went wrong. Please try again.'));
+    this.status = status;
+    this.body = body || {};
   }
-  const headers = { 'Content-Type': 'application/json' };
-  const token = getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
+}
+
+export async function api(path, { method = 'GET', body, signal, raw } = {}) {
+  if (__DEMO__) {
+    // The phone demo has no server: the same rules run inside the page.
+    const { demoRequest } = await import('./demo.js');
+    const r = await demoRequest({ method, path, body: raw || body });
+    if (r.status >= 400) throw new ApiError(r.status, r.body);
+    return r.body;
+  }
   let res;
   try {
-    res = await fetch(`/api${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
-  } catch {
-    throw new Error('Cannot reach the server. Check your internet connection.');
+    res = await fetch(`/api${path}`, {
+      method, signal, credentials: 'same-origin',
+      headers: raw ? { 'Content-Type': raw.type || 'application/octet-stream' } : body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      body: raw || (body !== undefined ? JSON.stringify(body) : undefined),
+    });
+  } catch (e) {
+    if (e.name === 'AbortError') throw e;
+    throw new ApiError(0, { error: 'The website could not be reached. Please check your internet connection and try again.' });
   }
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`);
-    err.status = res.status;
-    err.data = data;
-    throw err;
-  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, data);
   return data;
 }
+export const post = (path, body = {}) => api(path, { method: 'POST', body });

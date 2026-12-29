@@ -75,20 +75,24 @@ export function parseMinAmount(value) {
   return nums.length && new Set(nums).size === 1 ? nums[0] : null;
 }
 
-// NAV history download: Map(code -> [{date, nav}] oldest first)
+// NAV history download. Lists are oldest first.
 export function parseNavHistory(text) {
-  const map = new Map();
+  const prices = new Map(); // scheme code -> [{date, nav}]
+  const codeOf = new Map(); // ISIN -> scheme code used in this file
   for (const line of String(text).split(/\r?\n/)) {
     const p = line.split(';');
     if (p.length < 6 || !/^\d+$/.test(p[0])) continue;
     const nav = Number(p[p.length - 2]);
     const date = fromAmfiDate(p[p.length - 1]);
     if (!(nav > 0) || !date) continue;
-    if (!map.has(p[0])) map.set(p[0], []);
-    map.get(p[0]).push({ date, nav });
+    if (!prices.has(p[0])) {
+      prices.set(p[0], []);
+      for (const x of p) if (/^INF[A-Z0-9]{9}$/.test(x.trim())) codeOf.set(x.trim(), p[0]);
+    }
+    prices.get(p[0]).push({ date, nav });
   }
-  for (const list of map.values()) list.sort((a, b) => (a.date < b.date ? -1 : 1));
-  return map;
+  for (const list of prices.values()) list.sort((a, b) => (a.date < b.date ? -1 : 1));
+  return { prices, codeOf };
 }
 
 // ── Plan and option ──────────────────────────────────────────────────────
@@ -236,12 +240,4 @@ export function trailingReturn(latest, history, years) {
   // nothing rather than a wrong figure.
   if (growth > Math.pow(4, years) || growth < Math.pow(0.2, years)) return null;
   return Math.round((Math.pow(growth, 1 / years) - 1) * 10000) / 100;
-}
-
-export function addReturns(funds, historyByYears) {
-  return funds.map((f) => {
-    const r = {};
-    for (const [years, map] of Object.entries(historyByYears)) r[`r${years}`] = trailingReturn(f, map?.get(f.code), Number(years));
-    return { ...f, ...r };
-  });
 }

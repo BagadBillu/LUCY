@@ -61,7 +61,7 @@ test('returns use the NAV of the same day, or the last working day before it', (
   const h = [{ date: '2023-12-26', nav: 80 }, { date: '2023-12-29', nav: 90 }];
   assert.equal(trailingReturn({ nav: 100, date: '2024-12-28' }, h, 1), 25);       // 28 Dec is a holiday → 26 Dec
   assert.equal(trailingReturn({ nav: 100, date: '2024-12-20' }, h, 1), null);     // the fund did not exist yet
-  assert.equal(parseSchemeMaster('').size ?? 0, 0); assert.equal(parseNavHistory('<html>Document moved</html>').size, 0);
+  assert.equal(parseSchemeMaster('').size ?? 0, 0); assert.equal(parseNavHistory('<html>Document moved</html>').prices.size, 0);
 });
 test('fund search forgives typing mistakes', () => {
   const funds = [['1', 'Quant Small Cap Fund', 'small-cap'], ['2', 'Parag Parikh Flexi Cap Fund', 'flexi-cap'], ['3', 'HDFC Mid Cap Fund', 'mid-cap'], ['4', 'SBI ELSS Tax Saver Fund', 'elss']].map(([code, name, cat]) => ({ code, name, cat, amc: name.split(' ')[0] }));

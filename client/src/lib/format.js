@@ -1,23 +1,15 @@
-const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
-const inr2 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export { rupees, rupees2, number, pct, compact, round2 } from '@shared/money.js';
+export { niceDate } from '@shared/dates.js';
+export { phoneText } from '@shared/site.js';
 
-export const rupees = (n) => (Number.isFinite(n) ? inr.format(n) : '—');
-export const rupees2 = (n) => (Number.isFinite(n) ? inr2.format(n) : '—');
-export const pct = (n, d = 2) => (Number.isFinite(n) ? `${n >= 0 ? '' : '−'}${Math.abs(n).toFixed(d)}%` : '—');
-
-// Compact Indian notation: 12.5 L, 1.2 Cr
-export function compact(n) {
-  if (!Number.isFinite(n)) return '—';
-  if (n >= 1e7) return `₹${(n / 1e7).toFixed(2)} Cr`;
-  if (n >= 1e5) return `₹${(n / 1e5).toFixed(2)} L`;
-  return rupees(n);
+// "Tue Dec 01 2026", the way the news and blog cards show dates.
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export function cardDate(value) {
+  const iso = /^\d{4}-\d{2}-\d{2}$/.test(value || '');
+  const d = new Date(iso ? `${value}T00:00:00Z` : Date.parse(value) + 330 * 60000); // Indian time
+  if (Number.isNaN(d.getTime())) return '';
+  return `${DAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()]} ${String(d.getUTCDate()).padStart(2, '0')} ${d.getUTCFullYear()}`;
 }
-
-// mfapi dates are dd-mm-yyyy
-export const parseNavDate = (s) => {
-  const [d, m, y] = s.split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
-
-export const fmtDate = (d) =>
-  new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+export const whatsappLink = (number, text) => `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+export const mapLink = (query) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;

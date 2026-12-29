@@ -60,7 +60,8 @@ export function accountRoutes(ctx, on) {
     return session(user);
   });
 
-  on('GET', '/auth/me', ({ user }) => ({ user: publicUser(user) }), { auth: true });
+  // Visitors get { user: null }, not an error: every page asks this once.
+  on('GET', '/auth/me', ({ user }) => ({ user: publicUser(user) || null }), { optionalAuth: true });
 
   on('POST', '/auth/password', async ({ user, body }) => {
     if (!(await ctx.checkPassword(String(body.current ?? '').slice(0, 200), user.passwordHash))) fail(400, 'Your current password is not correct.');

@@ -1,294 +1,283 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { sipFutureValue, goalSip } from '../lib/calc.js';
-import { rupees, compact } from '../lib/format.js';
-import { SITE, AMC_PARTNERS } from '../config/site.js';
-import { SERVICES } from '../config/services.js';
-import EnquiryForm from '../components/EnquiryForm.jsx';
+import { APPROACH, FAQS, HERO, MISSION, STORY, STRENGTHS, VISION } from '@shared/content/home.js';
+import { SERVICES } from '@shared/content/services.js';
+import { ILLUSTRATION, PAST_LINE, RISK_LINE } from '@shared/site.js';
+import { lumpsum, RETURN_LIMITS, sip } from '@shared/calc.js';
+import { useApi, useApp } from '../lib/hooks.js';
+import { niceDate, number } from '../lib/format.js';
+import { BlogCard, NewsCard, ServiceCard } from '../components/cards.jsx';
+import { Donut, GREEN } from '../components/Charts.jsx';
+import ContactBlock from '../components/ContactBlock.jsx';
+import FundTable from '../components/FundTable.jsx';
+import GoalPlanner from '../components/GoalPlanner.jsx';
+import Icon from '../components/Icon.jsx';
+import Qr, { appLink } from '../components/Qr.jsx';
+import Slider from '../components/Slider.jsx';
+import Stores from '../components/Stores.jsx';
+import Voices from '../components/Voices.jsx';
+import { Btn, ErrorNote, Heading, Loading, Sec, Tabs } from '../components/ui.jsx';
 
-function MiniSip() {
-  const [amt, setAmt] = useState(5000);
-  const [yrs, setYrs] = useState(10);
-  const r = sipFutureValue(amt, 12, yrs);
+function Hero() {
+  const { site, user } = useApp();
   return (
-    <div className="hero-card">
-      <div className="eyebrow" style={{ color: 'var(--gold)' }}>Quick SIP estimate</div>
-      <div className="slider-row">
-        <div className="top"><span>Monthly SIP</span><span>{rupees(amt)}</span></div>
-        <input type="range" min="500" max="100000" step="500" value={amt} onChange={(e) => setAmt(+e.target.value)} />
+    <Sec className="hero">
+      <div className="hero-card">
+        <div className="hero-shade" /><div className="hero-lines" />
+        <div className="hero-top">
+          <div className="wrap hero-row">
+            <div className="hero-title"><p>{site.name}</p><h1>{HERO.title}</h1></div>
+            <div className="hero-side"><p>{HERO.text}</p><Btn to={user?.role === 'client' ? '/invest' : '/registration'}>Start Investing</Btn></div>
+          </div>
+          <div className="hero-glow" />
+        </div>
+        <div className="hero-pic">
+          <img src="/images/hero.webp" alt="Meeting with an investor" width="1920" height="922" fetchPriority="high" />
+          <div className="seal" role="img" aria-label={`Trusted by investors since ${site.since}`}>
+            <div>
+              <svg viewBox="0 0 200 200" className="seal-text" aria-hidden="true"><defs><path id="seal-path" d="M100 100m-75 0a75 75 0 1 1 150 0a75 75 0 1 1-150 0" /></defs><text textAnchor="middle"><textPath href="#seal-path" startOffset="50%">Trusted by Investors Since {site.since}</textPath></text></svg>
+              <span><Icon name="trophy" /></span>
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="slider-row">
-        <div className="top"><span>Years</span><span>{yrs} yrs</span></div>
-        <input type="range" min="1" max="30" value={yrs} onChange={(e) => setYrs(+e.target.value)} />
+    </Sec>
+  );
+}
+
+// "₹90 crores" → small ₹, big 90, and "crores" joins the label, as on the original site
+export function splitStat(value) {
+  const m = /^(₹?)\s*([\d,.]+)\s*(\+?)\s*(.*)$/.exec(value);
+  return m ? m.slice(1) : ['', value, '', ''];
+}
+
+function StatsPanel() {
+  const { site } = useApp();
+  if (!site.stats.length) return null;
+  return (
+    <dl className={`stats s${site.stats.length}`}>
+      {site.stats.map((s) => {
+        const [sign, big, plus, unit] = splitStat(s.value);
+        return <div key={s.label}><Icon name="trophy" size={48} /><dd>{sign && <small>{sign}</small>}<b>{big}</b>{plus}</dd><dt>{unit} {s.label}</dt></div>;
+      })}
+    </dl>
+  );
+}
+
+function About() {
+  const { site } = useApp();
+  return (
+    <Sec>
+      <div className="about">
+        <div className="about-pic"><img src="/images/about.webp" alt={`The ${site.name} team at work`} width="600" height="600" loading="lazy" /></div>
+        <div className="about-text">
+          <div>
+            <div><Heading eyebrow="About Us" title={`Know ${site.name}`} /><p className="soft clamp" style={{ '--lines': 6 }}>{STORY.join(' ')}</p></div>
+            <Btn to="/about-us">Read our full story</Btn>
+            <div className="grid c2"><div className="mv"><h3>Mission</h3><p>{MISSION}</p></div><div className="mv"><h3>Vision</h3><p>{VISION}</p></div></div>
+          </div>
+          <div className="product"><h2>Our Product</h2><div><img src="/images/mraxx-capital.webp" alt="Mraxx Capital – infinite growth, infinite possibilities" width="683" height="161" loading="lazy" /></div></div>
+        </div>
       </div>
-      <div className="kv"><span>You invest</span><strong>{compact(r.invested)}</strong></div>
-      <div className="kv"><span>Estimated value @12% p.a.</span><strong style={{ color: 'var(--gold)' }}>{compact(r.value)}</strong></div>
-      <p className="small" style={{ color: '#9fbfb0', margin: '0.8rem 0 0' }}>Illustration only. Returns are not guaranteed.</p>
+      <div className="stats-box"><div className="wrap"><StatsPanel /></div></div>
+    </Sec>
+  );
+}
+
+function Funds() {
+  const { data, error, reload } = useApi('/funds/home');
+  const [tab, setTab] = useState('equity');
+  const now = data?.tabs.find((t) => t.key === tab);
+  return (
+    <Sec>
+      <div className="wrap stack g8">
+        <div className="head-row"><Heading title="Explore Various Mutual Funds" text="Compare historical returns across mutual funds to make informed investment decisions." /><Btn to="/performance/fund-performance">Explore More</Btn></div>
+        <ErrorNote error={error} retry={reload} />
+        {!data && !error && <Loading />}
+        {data && (
+          <div className="stack g5">
+            <Tabs label="Type of fund" items={data.tabs} value={tab} onChange={setTab} className="fund-tabs" itemClass="fund-tab" render={(t, n) => <><b>0{n + 1}</b><span>{t.label}</span></>} />
+            <FundTable funds={now.funds} caption={`${now.label} with the highest 5-year return`} />
+            <p className="hint">{now.label} with the highest 5-year return among all Regular plans{tab === 'equity' ? ' (sector and theme funds left out)' : ''}, from official AMFI prices of {niceDate(data.asOf)}. 3 and 5-year returns are per year (CAGR). {PAST_LINE}</p>
+          </div>
+        )}
+      </div>
+    </Sec>
+  );
+}
+
+function QuickCalculator() {
+  const [kind, setKind] = useState('sip');
+  const [amount, setAmount] = useState({ sip: 100000, lump: 100000 });
+  const [years, setYears] = useState(5);
+  const [rate, setRate] = useState(12);
+  const r = kind === 'sip' ? sip(amount.sip, rate, years) : lumpsum(amount.lump, rate, years);
+  const cards = [['Invested Amount', r.invested], ['Estimated Return', r.gain], ['Final Value', r.value]];
+  return (
+    <Sec>
+      <div className="calc-bg">
+        <div className="wrap stack g8">
+          <Heading mid eyebrow="Tools" title="See How Your SIP Can Grow with Our Simple Calculator" />
+          <div className="stack g5">
+            <div className="grid c2" style={{ alignItems: 'center' }}>
+              <div className="calc-card">
+                <div className="toggle" role="group" aria-label="Type of investment"><button type="button" aria-pressed={kind === 'sip'} onClick={() => setKind('sip')}>SIP</button><button type="button" aria-pressed={kind === 'lump'} onClick={() => setKind('lump')}>Lumpsum</button></div>
+                {kind === 'sip'
+                  ? <Slider key="sip" label="Monthly Investment (Rs.)" value={amount.sip} onChange={(v) => setAmount({ ...amount, sip: v })} min={500} max={100000} step={500} money />
+                  : <Slider key="lump" label="Total Investment (Rs.)" value={amount.lump} onChange={(v) => setAmount({ ...amount, lump: v })} min={5000} max={10000000} step={5000} money />}
+                <Slider label="Time Period (Years)" value={years} onChange={setYears} min={1} max={40} unit="years" />
+                <Slider label="Expected Return (%)" value={rate} onChange={setRate} min={RETURN_LIMITS.min} max={RETURN_LIMITS.max} step={0.5} unit="percent" />
+              </div>
+              <div className="calc-card ring"><Donut label="Final value" size={225} parts={[{ label: 'Invested', value: r.invested, color: GREEN }, { label: 'Return', value: r.gain, outline: true }]} /></div>
+            </div>
+            <div className="grid c3 calc-out" aria-live="polite">{cards.map(([t, v]) => <div key={t}><strong>{t}:</strong><p>Rs. {number(v)}</p></div>)}</div>
+            <p className="hint tc">You choose the return (AMFI allows 2% to 13% here). It is an example, not a promise: mutual funds do not offer fixed or assured returns.</p>
+          </div>
+          <div className="row center"><Btn to="/tools/calculators">Try Other Financial Tools</Btn></div>
+        </div>
+      </div>
+    </Sec>
+  );
+}
+
+const Strengths = () => (
+  <Sec>
+    <div className="panel">
+      <div className="wrap stack gx">
+        <Heading mid eyebrow="Our Strengths" title="Why Investors Prefer Alpha Moneyplant" text={STRENGTHS.intro[0]} />
+        <p className="lead"><strong>{STRENGTHS.intro[1]}</strong></p>
+        <ol className="grid c2 strengths">{STRENGTHS.points.map((t, i) => <li key={t}><span aria-hidden="true">0{i + 1}</span><p>{t}</p></li>)}</ol>
+        <div className="row center"><Btn to="/contact-us">Talk to Our Team</Btn></div>
+      </div>
+    </div>
+  </Sec>
+);
+
+const PATHS = [['Debt Funds', 'landmark', 'debt'], ['Gold Funds', 'coins', 'gold'], ['Hybrid Funds', 'scale', 'hybrid'], ['Equity Funds', 'mutual-fund', 'equity']];
+function Paths() {
+  const [monthly, setMonthly] = useState(5000);
+  const [years, setYears] = useState(10);
+  return (
+    <Sec>
+      <div className="panel">
+        <div className="wrap paths">
+          <div className="stack g5">
+            <Heading title="One Amount. Different Investment Paths." text="See how different investment options may grow over time based on the amount and duration you choose." />
+            <div className="path-sliders"><Slider label="Monthly Investment" value={monthly} onChange={setMonthly} min={500} max={100000} step={500} money boxClass="strong" /><Slider label="Duration (Years)" value={years} onChange={setYears} min={1} max={30} unit="years" boxClass="strong" /></div>
+            <Btn to="/registration">Start With Smart Investments</Btn>
+          </div>
+          <div className="path-cards" aria-live="polite">
+            {PATHS.map(([name, icon, key]) => (
+              <div className="path" key={key}><span className="path-ic"><i><Icon name={icon} size={30} /></i></span><h3>{name}</h3><p className="green bold">Rs. {number(sip(monthly, ILLUSTRATION[key].rate, years).value)}</p><p>at {ILLUSTRATION[key].rate}% annual return</p></div>
+            ))}
+          </div>
+          <p className="hint span">Illustration only. The rates are the 10-year averages AMFI allows for each type of fund ({PATHS.map(([n, , k]) => `${n.replace(' Funds', '')}: ${ILLUSTRATION[k].basis}`).join('; ')}). Source: {ILLUSTRATION.source}. The risk of each type is different, and actual returns can be higher, lower or negative. {RISK_LINE}</p>
+        </div>
+      </div>
+    </Sec>
+  );
+}
+
+const Approach = () => (
+  <Sec>
+    <div className="panel">
+      <div className="wrap stack gx">
+        <Heading mid eyebrow="Getting Started" title="Our Investment Approach" text="Starting your investment journey with us is simple. Here’s what to expect:" />
+        <div className="grid c2 approach">{APPROACH.map(([t, x], i) => <div key={t}><h3>{i + 1}. {t}</h3><p>{x}</p></div>)}</div>
+        <div className="row center"><Btn to="/registration">Start your journey</Btn></div>
+      </div>
+    </div>
+  </Sec>
+);
+
+function News() {
+  const { data, error } = useApi('/news');
+  const [tab, setTab] = useState('ipo');
+  const tabs = data?.tabs.filter((t) => t.items.length) || [];
+  const now = tabs.find((t) => t.key === tab) || tabs[0];
+  if (error || (data && !tabs.length)) return null; // no internet: leave the section out
+  return (
+    <div className="edge">
+      <section className="wrap stack g8">
+        <div className="head-row news-head"><Heading eyebrow="News" title="Latest News & Updates" /><Btn to="/news">View All News</Btn></div>
+        {!now ? <Loading /> : (
+          <div className="stack g5">
+            <Tabs label="Type of news" items={tabs} value={now.key} onChange={setTab} className="news-tabs" itemClass="news-tab" />
+            <div className="news-grid"><NewsCard item={now.items[0]} kind="big" /><div className="stack g5">{now.items.slice(1, 4).map((i) => <NewsCard key={i.link} item={i} kind="row" />)}</div></div>
+          </div>
+        )}
+      </section>
     </div>
   );
 }
 
-const GOALS = [
-  ['🎓', 'Child education', 2500000, 12],
-  ['🏠', 'Dream home', 5000000, 10],
-  ['🧓', 'Retirement', 30000000, 25],
-  ['🚗', 'New car', 1000000, 5],
-  ['💍', 'Wedding', 2000000, 8],
-  ['✈️', 'World tour', 800000, 4],
-];
-
-function GoalPlanner() {
-  const [g, setG] = useState(0);
-  const [amount, setAmount] = useState(GOALS[0][2]);
-  const [years, setYears] = useState(GOALS[0][3]);
-  const [ask, setAsk] = useState(false);
-  const res = goalSip(amount, years, 12, 6);
-  const pick = (i) => { setG(i); setAmount(GOALS[i][2]); setYears(GOALS[i][3]); setAsk(false); };
+function AppSection() {
+  const { site } = useApp();
   return (
-    <div className="calc">
-      <div className="card">
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem' }}>
-          {GOALS.map(([icon, name], i) => (
-            <button key={name} className={`btn btn-sm ${g === i ? 'btn-primary' : 'btn-outline'}`} onClick={() => pick(i)}>{icon} {name}</button>
+    <section className="app-sec">
+      <div className="app-card">
+        <div className="wrap app-grid">
+          <div className="app-pic"><img src="/images/phones.webp" alt="The portfolio and invest screens on two phones" width="768" height="860" loading="lazy" /></div>
+          <div className="app-side">
+            <Heading eyebrow="Access Our Investor App" title="Available for iOS & Android" text="Download our mobile app to track your portfolio, invest online, monitor your goals, and stay connected with your investments anytime." />
+            <div className="app-qr"><div className="glass"><Qr text={appLink(site)} size={96} label={`${site.name} app QR code`} logo /></div><div><p className="bold">Scan to download</p><p className="soft">Available for Android and iPhone</p></div></div>
+            <Stores site={site} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Blogs() {
+  const { posts } = useApp();
+  if (!posts.length) return null;
+  return (
+    <div className="edge">
+      <div className="wrap stack g8">
+        <div className="head-row"><Heading eyebrow="Blogs" title="Investment Insights That Keep You Informed" /><Btn to="/blogs">All Blogs</Btn></div>
+        <div className="grid c2 blog-grid">{posts.slice(0, 4).map((p) => <BlogCard key={p.id} post={p} />)}</div>
+      </div>
+    </div>
+  );
+}
+
+function Faqs() {
+  const [open, setOpen] = useState(0);
+  return (
+    <section className="edge">
+      <div className="wrap faq">
+        <Heading mid eyebrow="FAQs" title="Questions Investors Often Ask" text="Find answers to common questions about mutual funds, insurance, retirement, and other financial services." />
+        <div className="stack g4">
+          {FAQS.map(([q, a], i) => (
+            <div key={q} className={`qa ${open === i ? 'open' : ''}`}>
+              <h3><button type="button" aria-expanded={open === i} aria-controls={`qa-${i}`} onClick={() => setOpen(open === i ? -1 : i)}><b>{i + 1}</b><span>{q}</span><Icon name={open === i ? 'minus' : 'plus'} size={20} /></button></h3>
+              <div id={`qa-${i}`} className="qa-body" inert={open !== i}><div><p>{a}</p></div></div>
+            </div>
           ))}
         </div>
-        <div className="slider-row">
-          <div className="top"><span>Cost today</span><span>{compact(amount)}</span></div>
-          <input type="range" min="100000" max="50000000" step="100000" value={amount} onChange={(e) => setAmount(+e.target.value)} />
-        </div>
-        <div className="slider-row">
-          <div className="top"><span>Years to goal</span><span>{years} yrs</span></div>
-          <input type="range" min="1" max="35" value={years} onChange={(e) => setYears(+e.target.value)} />
-        </div>
-        <p className="small muted" style={{ margin: 0 }}>Assumes 6% inflation and 12% p.a. return, for illustration.</p>
       </div>
-      {ask ? (
-        <EnquiryForm service={`Goal: ${GOALS[g][1]}`} title="Get your goal plan" defaultMessage={`Goal: ${GOALS[g][1]}, ${compact(amount)} in today's money, in ${years} years. Suggested SIP about ${rupees(res.monthly)}/month.`} />
-      ) : (
-        <div className="card">
-          <div className="small muted">{GOALS[g][0]} {GOALS[g][1]} will cost about</div>
-          <div className="result-big">{compact(res.target)}</div>
-          <div className="kv"><span>Monthly SIP needed</span><strong style={{ color: 'var(--green-700)', fontSize: '1.2rem' }}>{rupees(res.monthly)}</strong></div>
-          <div className="kv"><span>Total you will invest</span><strong>{compact(res.invested)}</strong></div>
-          <div style={{ display: 'grid', gap: '0.5rem', marginTop: '1rem' }}>
-            <Link to="/invest?type=SIP" className="btn btn-primary">Start this SIP</Link>
-            <button className="btn btn-outline" onClick={() => setAsk(true)}>Get a detailed plan from us</button>
-          </div>
-        </div>
-      )}
-    </div>
+    </section>
   );
 }
-
-function Compare() {
-  const monthly = 10000;
-  const years = 10;
-  const options = [['Savings account', 3], ['Fixed deposit', 6.5], ['Gold', 9], ['Equity mutual fund', 12]];
-  const rows = options.map(([k, r]) => [k, r, sipFutureValue(monthly, r, years).value]);
-  const max = Math.max(...rows.map((r) => r[2]));
-  return (
-    <div className="card">
-      <h3>₹10,000 a month for 10 years</h3>
-      <p className="small muted">Total invested ₹12 lakh. Values at assumed average annual returns.</p>
-      {rows.map(([k, r, v]) => (
-        <div key={k} style={{ marginBottom: '0.9rem' }}>
-          <div className="kv" style={{ border: 0, padding: '0 0 0.3rem' }}><span>{k} <span className="muted small">@{r}%</span></span><strong>{compact(v)}</strong></div>
-          <div style={{ height: 12, background: 'var(--green-100)', borderRadius: 99 }}>
-            <div style={{ width: `${(v / max) * 100}%`, height: '100%', borderRadius: 99, background: k.includes('mutual') ? 'var(--green-700)' : '#9cc9b4' }} />
-          </div>
-        </div>
-      ))}
-      <p className="small muted" style={{ margin: 0 }}>
-        Illustrative assumed rates, not actual or guaranteed returns. Mutual funds carry market risk and their returns vary; savings and FDs offer
-        capital stability. Taxes are not considered.
-      </p>
-    </div>
-  );
-}
-
-const WHY = [
-  ['🤝', `Since ${SITE.since}`, 'Two decades of helping families in and around Khandwa invest with discipline.'],
-  ['🔁', 'BSE & NSE, your choice', 'Every order can be routed through BSE StAR MF or NSE NMF II.'],
-  ['📱', 'Invest on your own, anytime', 'Start SIPs, invest lumpsum and track your portfolio online, without waiting for anyone.'],
-  ['🔍', 'Every charge on the table', 'Stamp duty, exit load and our commission shown before you confirm.'],
-  ['🛡️', 'Your money never touches us', 'Payments go from your bank to the exchange clearing corporation.'],
-  ['🧑‍💼', 'Real people to call', 'Help with KYC, nominations, statements, claims and transmissions.'],
-];
-
-const FAQ = [
-  ['What is a SIP?', 'A Systematic Investment Plan lets you invest a fixed amount in a mutual fund every month. It builds discipline and averages your purchase cost across market ups and downs.'],
-  ['How much do I need to start?', 'Many funds accept SIPs from ₹100–₹500 a month. Each scheme sets its own minimum, which is checked when you place the order.'],
-  [`Is my money safe with ${SITE.name}?`, 'Your payment goes directly from your bank account to the exchange clearing corporation, and units are allotted in your own name by the fund house. We never hold your money or units.'],
-  ['What does it cost me?', 'There is no platform or transaction fee. Government stamp duty of 0.005% applies on purchases. We earn a trail commission from the fund house, which is already part of the expense ratio. See the Charges page for details.'],
-  ['Can I stop or change my SIP?', 'Yes. You can cancel a SIP anytime from My Portfolio. Units already bought stay invested until you redeem them.'],
-  ['What do I need to open an account?', 'Your PAN, a KYC-compliant status (we help if you are not), a bank account in your name and, optionally, nominee details.'],
-];
 
 export default function Home() {
   return (
     <>
-      <section className="hero">
-        <div className="container">
-          <div>
-            <div className="eyebrow" style={{ color: 'var(--gold)' }}>AMFI-registered Mutual Fund Distributor · {SITE.city}</div>
-            <h1>Simplifying investing. <em>Growing wealth since {SITE.since}.</em></h1>
-            <p className="lead">
-              Invest in mutual funds on your own (SIP or lumpsum, through BSE or NSE) with every charge shown upfront, and a team you can
-              always call.
-            </p>
-            <div className="hero-actions">
-              <Link to="/invest" className="btn btn-gold">Start investing</Link>
-              <Link to="/mutual-funds" className="btn btn-outline">Explore funds</Link>
-            </div>
-            <div className="trust">
-              <span>BSE StAR MF & NSE NMF II</span>
-              <span>Zero platform fee</span>
-              <span>Paperless onboarding</span>
-            </div>
-          </div>
-          <MiniSip />
-        </div>
-      </section>
-
-      <section style={{ background: '#fff', borderBottom: '1px solid var(--line)' }}>
-        <div className="container grid grid-4" style={{ padding: '2rem 0' }}>
-          {SITE.stats.map((s) => (
-            <div key={s.label} className="center"><div className="stat">{s.value}</div><div className="small muted">{s.label}</div></div>
-          ))}
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="center" style={{ marginBottom: '2.5rem' }}>
-            <div className="eyebrow">Our services</div>
-            <h2>Everything for your financial journey</h2>
-          </div>
-          <div className="grid grid-3">
-            {SERVICES.slice(0, 6).map((s) => (
-              <Link to={`/services/${s.slug}`} className="card card-link" key={s.slug}>
-                <div className="icon-badge">{s.icon}</div>
-                <h3>{s.title}</h3>
-                <p className="muted small" style={{ margin: 0 }}>{s.short}</p>
-              </Link>
-            ))}
-          </div>
-          <div className="center" style={{ marginTop: '1.5rem' }}><Link to="/services" className="btn btn-outline">All services</Link></div>
-        </div>
-      </section>
-
-      <section className="section" style={{ background: '#fff', borderBlock: '1px solid var(--line)' }}>
-        <div className="container">
-          <div className="center" style={{ marginBottom: '2rem' }}>
-            <div className="eyebrow">Goal planner</div>
-            <h2>What are you investing for?</h2>
-            <p className="lead">Pick a goal and see the monthly SIP that could get you there.</p>
-          </div>
-          <GoalPlanner />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="center" style={{ marginBottom: '2.5rem' }}>
-            <div className="eyebrow">Why {SITE.name}</div>
-            <h2>Why families invest with us</h2>
-          </div>
-          <div className="grid grid-3">
-            {WHY.map(([icon, t, d]) => (
-              <div className="card" key={t}>
-                <div className="icon-badge">{icon}</div>
-                <h3>{t}</h3>
-                <p className="muted small" style={{ margin: 0 }}>{d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="section" style={{ background: '#fff', borderBlock: '1px solid var(--line)' }}>
-        <div className="container grid grid-2" style={{ alignItems: 'center', gap: '3rem' }}>
-          <div>
-            <div className="eyebrow">The power of compounding</div>
-            <h2>Where should your monthly savings go?</h2>
-            <p className="lead">Over long periods, the difference between asset classes adds up. Here&apos;s an illustration.</p>
-            <Link to="/calculators" className="btn btn-primary">Try all calculators</Link>
-          </div>
-          <Compare />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container grid grid-2" style={{ alignItems: 'center', gap: '3rem' }}>
-          <div className="steps grid" style={{ gap: '1.5rem' }}>
-            <div className="step"><h3>Create your account</h3><p className="muted">Email and mobile number. Takes a minute.</p></div>
-            <div className="step"><h3>Complete your profile</h3><p className="muted">PAN, bank details and nominee. You must be KYC-compliant (we can help if you aren&apos;t).</p></div>
-            <div className="step"><h3>Pick a fund & amount</h3><p className="muted">Choose SIP or lumpsum and the exchange: BSE or NSE.</p></div>
-            <div className="step"><h3>Pay & you&apos;re invested</h3><p className="muted">Pay via UPI / net banking, or set up auto-debit for SIPs.</p></div>
-          </div>
-          <div>
-            <div className="eyebrow">Our approach</div>
-            <h2>From sign-up to your first SIP in four steps</h2>
-            <p className="lead">The whole flow is self-service, and we&apos;re a call away whenever you want help.</p>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <Link to="/signup" className="btn btn-primary">Start your journey</Link>
-              <Link to="/tools/top-funds" className="btn btn-outline">See top funds</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {SITE.testimonials.length > 0 && (
-        <section className="section-sm">
-          <div className="container">
-            <div className="center" style={{ marginBottom: '2rem' }}><div className="eyebrow">Testimonials</div><h2>What our clients say</h2></div>
-            <div className="grid grid-3">
-              {SITE.testimonials.map((t) => (
-                <div className="card" key={t.name}><p>“{t.text}”</p><strong>{t.name}</strong><div className="small muted">{t.city}</div></div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="section-sm" style={{ background: '#fff', borderBlock: '1px solid var(--line)' }}>
-        <div className="container center">
-          <div className="eyebrow">Our AMC partners</div>
-          <p className="muted" style={{ maxWidth: 900, margin: '0 auto' }}>{AMC_PARTNERS.join(' · ')}</p>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container grid grid-2" style={{ alignItems: 'start', gap: '3rem' }}>
-          <div>
-            <div className="eyebrow">FAQ</div>
-            <h2>Frequently asked questions</h2>
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="card" style={{ marginBottom: '0.75rem', padding: '1rem 1.25rem' }}>
-                <summary style={{ cursor: 'pointer', fontWeight: 600 }}>{q}</summary>
-                <p className="muted" style={{ margin: '0.75rem 0 0' }}>{a}</p>
-              </details>
-            ))}
-          </div>
-          <div>
-            <div className="eyebrow">Get in touch</div>
-            <h2>Have a question? We&apos;ll call you.</h2>
-            <EnquiryForm service="Home page enquiry" />
-          </div>
-        </div>
-      </section>
-
-      <section className="section-sm">
-        <div className="container">
-          <div className="band">
-            <div>
-              <h2>Your money plant starts with one SIP.</h2>
-              <p style={{ color: '#c9dfd3', margin: '0.5rem 0 0' }}>Start in minutes. Pause or stop anytime.</p>
-            </div>
-            <Link to="/invest" className="btn btn-gold">Start investing</Link>
-          </div>
-        </div>
-      </section>
+      <Hero />
+      <Sec><div className="wrap stack g6"><div className="head-row"><Heading eyebrow="Our Services" title="Our Financial Services for Different Needs" /><Btn to="/services">All Services</Btn></div><div className="grid c3">{SERVICES.slice(0, 6).map((s, i) => <ServiceCard key={s.slug} service={s} n={i + 1} />)}</div></div></Sec>
+      <About />
+      <GoalPlanner />
+      <Funds />
+      <QuickCalculator />
+      <Voices />
+      <Strengths />
+      <Paths />
+      <Approach />
+      <News />
+      <AppSection />
+      <Blogs />
+      <Faqs />
+      <Sec><div className="panel"><div className="wrap"><ContactBlock heading={{ eyebrow: 'Get in Touch', title: 'Begin Your Financial Journey', text: 'Whether you have a specific goal or just don’t know where to start, reach out to us. We’ll take it from there.' }} /></div></div></Sec>
     </>
   );
 }

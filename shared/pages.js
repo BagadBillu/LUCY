@@ -22,6 +22,7 @@ const PAGES = {
   '/blogs': ['Blogs', 'Simple articles on mutual funds, insurance, goals and financial planning.'],
   '/gallery': ['Gallery', 'Photos and videos from Alpha Moneyplant.'],
   '/contact-us': ['Contact Us', 'Call, WhatsApp, email or visit our office at Landmark One, Mansingka Chouraha, Khandwa.'],
+  '/app': ['Get the App', 'Download the Alpha Moneyplant app for Android or iPhone.'],
   '/teams': ['Our Team', 'Meet the people behind Alpha Moneyplant.'],
   '/privacy-policy': ['Privacy Policy', 'How we collect, use and protect your personal information.'],
   '/commission-disclosures': ['Commission Disclosures', 'The commission we earn from fund houses, by type of scheme.'],

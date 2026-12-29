@@ -39,6 +39,12 @@ export const SITE = {
   broker: { name: '', url: '', sebiReg: '' },                 // (admin)
 };
 
+// Websites of the fund houses above (used by the partner tiles).
+export const PARTNER_SITES = {
+  'Aditya Birla Sun Life Mutual Fund': 'https://mutualfund.adityabirlacapital.com/', 'Axis Mutual Fund': 'https://www.axismf.com/', 'Bajaj Finserv Mutual Fund': 'https://www.bajajamc.com/', 'Bandhan Mutual Fund': 'https://bandhanmutual.com/',
+  'Bank of India Mutual Fund': 'https://www.boimf.in/', 'Baroda BNP Paribas Mutual Fund': 'https://www.barodabnpparibasmf.in/', 'Canara Robeco Mutual Fund': 'https://www.canararobeco.com/', 'Franklin Templeton Mutual Fund': 'https://www.franklintempletonindia.com/',
+};
+
 export const RISK_LINE = 'Mutual Fund investments are subject to market risks, read all scheme related documents carefully.';
 export const PAST_LINE = 'Past performance may or may not be sustained in future and is not a guarantee of any future returns.';
 

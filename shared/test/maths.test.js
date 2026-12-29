@@ -93,3 +93,17 @@ test('risk quiz: the result always agrees with the score', () => {
   const none = healthScore(HEALTH_QUESTIONS.map(() => 'no')); assert.equal(none.score, 0); assert.equal(none.gaps.length, HEALTH_QUESTIONS.length);
   assert.equal(HEALTH_QUESTIONS.reduce((s, x) => s + x.weight, 0), 100);
 });
+test('goal planner: the monthly amount it asks for really reaches the goal', async () => {
+  const { planGoal, goalProblems, mixFor } = await import('../goals.js');
+  const { GOALS } = await import('../content/home.js');
+  const goal = (k) => GOALS.find((g) => g.key === k);
+  const edu = planGoal(goal('education'), { costToday: 1000000, years: 12, monthly: 10000 });
+  near(edu.target, 1000000 * 1.08 ** 12, 1); assert.equal(edu.rate, 12.42);
+  near(calc.sip(edu.needed, edu.rate, 12).value, edu.target, 1);
+  const old = planGoal(goal('retirement'), { age: 35, retireAge: 60, monthlyExpense: 30000, monthly: 10000 });
+  assert.equal(old.years, 25); near(old.monthlyLater, 30000 * 1.06 ** 25, 1); assert.ok(old.target > old.monthlyLater * 12 * 20 && old.enough === false && old.share < 1);
+  assert.equal(planGoal(goal('wealth'), { costToday: 1000000, years: 15, monthly: 50000 }).share, 1);
+  assert.deepEqual([mixFor(7).key, mixFor(6).key, mixFor(3).key, mixFor(2).key], ['equity', 'hybrid', 'hybrid', 'debt']);
+  assert.ok(goalProblems(goal('retirement'), { age: 60, retireAge: 55 }).retireAge); assert.deepEqual(goalProblems(goal('education'), { years: 12 }), {}); assert.ok(goalProblems(goal('education'), { years: 99 }).years);
+  for (const g of GOALS) { const a = Object.fromEntries(g.questions.map((q) => [q.key, q.start])); assert.deepEqual(goalProblems(g, a), {}); const p = planGoal(g, a); assert.ok(p.needed > 0 && p.target > 0 && p.value > 0, g.key); }
+});

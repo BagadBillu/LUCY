@@ -29,7 +29,8 @@ export const TOP_LISTS = {
   sip: { label: 'SIP Funds', categories: ['flexi-cap', 'large-mid-cap', 'multi-cap', 'mid-cap', 'large-cap'], sort: 'r5', rule: 'Large cap, large & mid cap, flexi cap, multi cap and mid cap funds with the highest 5-year return.' },
 };
 const HOME_TABS = [
-  { key: 'equity', label: 'Equity Funds', match: (c) => c.group === 'Equity' },
+  // Sector and theme funds are left out: they depend on one part of the market.
+  { key: 'equity', label: 'Equity Funds', match: (c) => c.group === 'Equity' && c.key !== 'sectoral-thematic' },
   { key: 'debt', label: 'Debt Funds', match: (c) => c.group === 'Debt' && !['liquid', 'overnight'].includes(c.key) },
   { key: 'hybrid', label: 'Hybrid Funds', match: (c) => c.group === 'Hybrid' },
   { key: 'solution', label: 'Sol Oriented', match: (c) => c.group === 'Sol Oriented' },

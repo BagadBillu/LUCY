@@ -34,7 +34,8 @@ test('sign-in cookie: hidden from scripts, not in the reply, gone after sign-out
   const r = await post('/api/auth/register', person(1));
   assert.equal(r.status, 201); assert.ok(!r.text.includes('token'));
   assert.match(r.cookie, /HttpOnly/); assert.match(r.cookie, /SameSite=Lax/); assert.match(r.cookie, /Path=\/api/);
-  assert.equal((await call('GET', '/api/auth/me', undefined, { cookie: jar(r) })).status, 200);
+  assert.equal((await call('GET', '/api/auth/me', undefined, { cookie: jar(r) })).json.user.email, 'p1@example.com');
+  assert.equal((await call('GET', '/api/auth/me')).json.user, null);
   assert.match((await post('/api/auth/logout', {}, { cookie: jar(r) })).cookie, /amp_session=;/);
 });
 test('the old shipped password key no longer works and a strong one is kept', async () => {
@@ -42,7 +43,8 @@ test('the old shipped password key no longer works and a strong one is kept', as
   const user = site.db.all('users')[0];
   for (const key of ['change-me', '']) {
     const forged = key ? jwt.sign({ sub: user.id, v: 0 }, key) : `${Buffer.from('{"alg":"none","typ":"JWT"}').toString('base64url')}.${Buffer.from(JSON.stringify({ sub: user.id, v: 0 })).toString('base64url')}.`;
-    assert.equal((await call('GET', '/api/auth/me', undefined, { cookie: `amp_session=${forged}` })).status, 401);
+    assert.equal((await call('GET', '/api/auth/me', undefined, { cookie: `amp_session=${forged}` })).json.user, null);
+    assert.equal((await call('GET', '/api/portfolio', undefined, { cookie: `amp_session=${forged}` })).status, 401);
   }
 });
 test('other websites cannot send requests in a visitor’s name', async () => {

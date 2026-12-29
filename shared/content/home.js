@@ -10,35 +10,36 @@ export const STORY = [
   'We work with families helping them plan their children’s education, professionals building retirement funds, and business owners looking for smarter ways to grow their money.',
   'What keeps clients with us for years isn’t just returns; it’s the relationship.',
 ];
-export const MISSION = 'Our mission is to make financial stability and growth accessible to every Indian by offering tailored financial services and knowledge. We aim to empower individuals through financial education and personalised services, creating a path to financial well-being.';
+export const MISSION = 'Our mission is to make financial stability and growth accessible to every Indian by offering tailored financial services and knowledge. We aim to empower individuals through financial education and personalized services, creating a path to financial well-being.';
 export const VISION = 'Our vision is to be the leading provider of holistic financial services in India, transforming lives through financial empowerment. We aspire to set new standards in the financial industry, ensuring that every individual has the opportunity to secure their financial future.';
-export const VALUES = 'Our core values are empowerment, integrity, client-centricity, innovation, excellence, team spirit, and sustainability. We operate with integrity and transparency, and put our clients’ welfare above everything else.';
+export const VALUES = 'Our core values revolve around empowerment, integrity, client-centricity, innovation, excellence, team spirit, and sustainability. We empower individuals, operate with integrity and transparency, and prioritize our clients’ welfare above everything else.';
+export const TEAM_TEXT = 'Our team of financial and technology professionals is dedicated to helping clients grow, protect, and manage their money with confidence and care.';
 
 export const STRENGTHS = {
-  intro: ['There’s no shortage of investment apps and financial services today. What people look for is someone who knows their situation, picks up their call, and gives them a straight answer.', 'Here’s what we bring to that relationship:'],
+  intro: ['There’s no shortage of investment apps and financial services in Burhanpur today. What people look for is someone who knows your situation, picks up your call, and gives you a straight answer.', 'Here’s what we bring to that relationship:'],
   points: [
     'Every client gets personalised help built around their real financial goals.',
-    'Investors love us for our transparency, and you will notice it too from day one. No fine print surprises.',
+    'Investors love us for our transparency & you will notice it too from day one. No fine print surprises.',
     'From mutual funds to insurance, we cover the full financial picture, so you don’t need five different professionals.',
-    'We’re not here for one transaction. Most of our clients have been with us for multiple years, as we focus on long-term growth.',
-    'With local presence and wider reach, we understand the needs of investors in cities like Khandwa, Burhanpur and Indore, and we also serve NRI clients who want a trusted hand back home.',
-    'Track your portfolio, review goals, and stay updated, all from your phone. (We know, you love digital tools.)',
+    'We’re not here for one transaction. Most of our clients have been with us for multiple years as we focus on long-term growth.',
+    'With local presence and wider reach, we understand the needs of investors in different cities like Khandwa, Burhanpur, Indore, etc., and we also serve NRI clients who want a trusted hand back home.',
+    'Track your portfolio, review goals, and stay updated, all from your phone with our easy-to-use app. (We know, you love digital tools.)',
   ],
 };
 
 export const APPROACH = [
   ['Sign Up', 'Getting started takes minutes. Register with us through a simple, secure, and paperless onboarding process to help us understand what you want from your money.'],
-  ['What we do for you', 'We help you explore mutual funds and a range of other investment options for goals such as retirement, child’s education, and other life milestones.'],
+  ['What we do for you', 'We help you explore mutual fund services in Khandwa along with a range of investment options for goals such as retirement, child’s education, and other life milestones.'],
   ['What we need from you', 'Just the basics: your financial details, risk appetite, investment goals, and KYC documents. Everything you share stays secure and confidential.'],
-  ['What you get', 'Access to a wide choice of investments, regular performance reviews, portfolio tracking at your fingertips, and full support at every step of your financial journey.'],
+  ['What you get', 'Access to diversified investment vehicles, regular performance reviews, portfolio tracking at your fingertips, and full support at every step of your financial journey.'],
 ];
 
 export const FAQS = [
-  ['How can a mutual fund distributor help me?', 'An MFD helps you understand different mutual fund products and assists with account opening, SIP registration, transactions, and investment-related information. We are paid a trail commission by the fund house, which is already included in the expense ratio of Regular plans.'],
-  ['When should I start investing for retirement?', 'As early as you can. Starting at 25 instead of 35 gives your money ten more years to grow, so you can reach the same amount with a much smaller SIP. If you are starting late, a higher amount or a yearly step-up can help you catch up.'],
-  ['Why is insurance an important part of financial planning?', 'One hospital bill or the loss of the earning member can use up years of savings. Health and life insurance protect the family first, so that your investments can keep working for the goals you made them for.'],
-  ['What is a SIP, and how does it work?', 'A Systematic Investment Plan invests a fixed amount in a mutual fund on a fixed date, usually every month. The amount is debited from your bank automatically. You get more units when prices are low and fewer when they are high, which evens out your purchase cost over time. A SIP does not guarantee a profit, and you can pause or stop it.'],
-  ['How can I compare different investment options?', 'Look at four things: how much risk it carries, how long your money is needed for, how easily you can take it out, and what it costs, including tax. Compare a fund only with other funds of the same category, and over 3 to 5 years or more, not just the last year.'],
+  ['How can a mutual fund distributor help me?', 'An MFD helps you understand different mutual fund products and assists with account opening, SIP registration, transactions, and investment-related information. The fund house pays us a commission for this. It is already part of the expense ratio of Regular plans, so you never pay it separately.'],
+  ['When should I start investing for retirement?', 'Starting early gives your investments more time to grow. Investing regularly over a longer period may help you build a retirement corpus.'],
+  ['Why is insurance an important part of financial planning?', 'Insurance helps you stay financially prepared for unexpected situations. Along with health & general insurance, a life insurance policy in Khandwa can help protect your family’s financial future.'],
+  ['What is a SIP, and how does it work?', 'A Systematic Investment Plan (SIP) allows you to invest a fixed amount in mutual funds at regular intervals. It is one way to invest gradually over time.'],
+  ['How can I compare different investment options?', 'Different investment options are designed for different financial needs, investment horizons, and levels of market risk. Understanding these differences can help you compare available options.'],
 ];
 
 // ── Goal planner ── the questions asked for each goal (step 2).
