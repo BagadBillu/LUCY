@@ -1,54 +1,27 @@
-import express from 'express';
-import cors from 'cors';
-import path from 'node:path';
-import fs from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
-import authRoutes from './routes/auth.js';
-import fundRoutes from './routes/funds.js';
-import investorRoutes from './routes/investor.js';
-import orderRoutes from './routes/orders.js';
-import enquiryRoutes from './routes/enquiries.js';
-import adminRoutes from './routes/admin.js';
+import { createServer } from './app.js';
+import { missingCredentials } from './exchanges/live.js';
 
-const app = express();
-app.disable('x-powered-by');
-app.set('trust proxy', 1);
-app.use(cors({ origin: config.corsOrigin }));
-app.use(express.json({ limit: '100kb' }));
+const { app, engine, funds } = createServer();
+funds.start();
 
-app.get('/api/meta', (_req, res) =>
-  res.json({
-    mode: config.exchangeMode,
-    defaultExchange: config.defaultExchange,
-    exchanges: ['BSE', 'NSE'],
-    arn: config.arn,
-    stampDutyRate: config.stampDutyRate,
-    minLumpsum: config.minLumpsum,
-    minSip: config.minSip,
-  })
-);
-app.use('/api/auth', authRoutes);
-app.use('/api/funds', fundRoutes);
-app.use('/api/investor', investorRoutes);
-app.use('/api/orders', orderRoutes);
-app.use('/api/enquiries', enquiryRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
+// Book SIP instalments that have fallen due: at start and then every hour.
+const runSips = () => engine.runDueSips().catch((e) => console.error('SIP run failed:', e.message));
+setTimeout(runSips, 20000).unref();
+setInterval(runSips, 3600000).unref();
 
-// In production, serve the built React app from the same server.
-const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
-if (fs.existsSync(dist)) {
-  app.use(express.static(dist));
-  app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
-}
-
-app.use((err, _req, res, _next) => {
-  const status = err.status || 500;
-  if (status >= 500) console.error(err);
-  res.status(status).json({ error: status >= 500 && !err.status ? 'Something went wrong. Please try again.' : err.message });
+const server = app.listen(config.port, () => {
+  const setup = !engine.ctx.db.find('users', (u) => u.role === 'admin');
+  const lines = ['', `  Alpha Moneyplant server is running on port ${config.port}.`, `  Transactions: ${config.exchangeMode === 'live' ? 'LIVE' : 'PRACTICE MODE (no real money moves)'}`];
+  if (config.exchangeMode === 'live' && missingCredentials().length) lines.push(`  Missing exchange passwords in server/.env: ${missingCredentials().join(', ')}`);
+  if (setup) lines.push('', '  FIRST TIME ONLY - create your admin account:', `     open  ${config.siteUrl}/setup`, `     code  ${config.setupCode}`);
+  console.log(`${lines.join('\n')}\n`);
+});
+server.on('error', (e) => {
+  console.error(e.code === 'EADDRINUSE' ? `\n  Port ${config.port} is already in use. The website may already be running in another window - close that window first.\n` : e);
+  process.exit(1);
 });
 
-app.listen(config.port, () => {
-  console.log(`Alpha Moneyplant API on http://localhost:${config.port}  (exchange mode: ${config.exchangeMode})`);
-});
+// One bad request must never take the whole website down.
+process.on('unhandledRejection', (e) => console.error('Unexpected problem:', e));
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { funds.stop(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 2000).unref(); });

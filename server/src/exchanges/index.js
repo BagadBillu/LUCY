@@ -1,14 +1,7 @@
 import { config } from '../config.js';
 import { createMockExchange } from './mock.js';
-import { bseStarMF } from './bseStarMF.js';
-import { nseNmf } from './nseNmf.js';
+import { bse, nse } from './live.js';
 
 export const EXCHANGES = ['BSE', 'NSE'];
-
-const mocks = { BSE: createMockExchange('BSE'), NSE: createMockExchange('NSE') };
-const live = { BSE: bseStarMF, NSE: nseNmf };
-
-export function getExchange(name) {
-  const key = EXCHANGES.includes(name) ? name : config.defaultExchange;
-  return config.exchangeMode === 'live' ? live[key] : mocks[key];
-}
+const adapters = config.exchangeMode === 'live' ? { BSE: bse, NSE: nse } : { BSE: createMockExchange('BSE'), NSE: createMockExchange('NSE') };
+export const exchangeFor = (name) => adapters[name] || adapters[config.defaultExchange];

@@ -1,15 +1,19 @@
 {
   "name": "alpha-money-plant",
   "private": true,
-  "version": "0.1.0",
-  "description": "Alpha Moneyplant – mutual fund distribution platform (React + Node)",
-  "workspaces": ["client", "server"],
+  "version": "1.0.0",
+  "description": "Alpha Moneyplant – mutual fund distribution website (React + Node)",
+  "engines": { "node": ">=22.12" },
+  "workspaces": ["client", "server", "shared"],
   "scripts": {
-    "dev": "concurrently -n api,web -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "start": "node server/src/index.js",
     "build": "npm run build -w client",
-    "start": "npm run start -w server"
+    "dev": "concurrently -k -n api,web -c green,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
+    "test": "node --test \"shared/test/*.test.js\" \"server/test/*.test.js\"",
+    "demo": "npm run build:demo -w client",
+    "snapshot": "npm run snapshot -w server"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.2.1"
   }
 }
