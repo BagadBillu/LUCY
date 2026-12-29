@@ -14,7 +14,7 @@ function Stats() {
       {site.stats.map((s) => {
         const [sign, big, plus, unit] = splitStat(s.value);
         const n = /^\d{4,}$/.test(big) ? Number(big).toLocaleString('en-IN') : big;
-        return <div key={s.label}><Icon name="trophy" size={48} /><dd>{sign && <small>{sign}</small>}<b>{n}</b>{plus && <i>{plus}</i>}</dd><dt>{unit} {s.label}</dt></div>;
+        return <div key={s.label}><Icon name="trophy" size={48} /><dd>{sign && <small>{sign}</small>}<span><b>{n}</b>{plus}</span></dd><dt>{unit} {s.label}</dt></div>;
       })}
     </dl>
   );

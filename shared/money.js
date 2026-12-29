@@ -34,3 +34,5 @@ export function splitPurchase(amount) {
   const net = round2(amount / (1 + STAMP_DUTY_RATE));
   return { gross: amount, stampDuty: round2(amount - net), net };
 }
+// For the scale of a chart: ₹15 L instead of ₹15.00 L.
+export const axisMoney = (n) => compact(n).replace(/\.?0+(?= (L|Cr)$)/, '');

@@ -29,7 +29,7 @@ export const SERVICES = [
           ['landmark', 'Debt Funds', 'Debt funds focus on bonds and fixed-income securities, and aim for stability.'],
           ['scale', 'Hybrid Funds', 'These combine equity and debt, striking a balance between risk and return.'],
           ['bar-chart', 'Index Funds', 'Designed to replicate a specific market index, offering broad market exposure.'],
-          ['shield-check', 'ELSS Funds', 'Tax-saving mutual funds with benefits under the old tax regime (earlier Section 80C) and a 3-year lock-in.'],
+          ['shield-check', 'ELSS Funds', 'Tax-saving mutual funds with old-regime tax benefits and a 3-year lock-in.'],
         ] },
         { eyebrow: 'Key Features', title: 'MF Services Designed Around Your Needs', text: 'Designed for different investment needs, our services help investors start, manage, and track MF investments more conveniently.', cards: [
           ['calendar', 'SIP Planning', 'Start disciplined monthly investments through a mutual fund SIP plan in Khandwa designed to help you build a regular monthly investing habit.'],
@@ -58,7 +58,7 @@ export const SERVICES = [
     risk: true,
   },
   {
-    slug: 'portfolio-management-services-in-burhanpur', name: 'Portfolio Management', icon: 'portfolio-management', image: 'portfolio-management', layout: 'story',
+    slug: 'portfolio-management-services-in-burhanpur', name: 'Portfolio Management', icon: 'portfolio-management', image: 'portfolio-management', ratio: 1.5, layout: 'story',
     short: 'For investors with larger investable surplus, i.e. minimum ₹50 lakhs, we offer access to portfolio management services for structured and professionally managed portfolio solutions.',
     meta: 'Portfolio Management Services (PMS) in Burhanpur, Khandwa and Indore for investors with ₹50 lakh or more. Understand the types, risks and process.',
     title: 'Access Reliable Portfolio Management Services in Burhanpur',
@@ -113,7 +113,7 @@ export const SERVICES = [
     note: 'SIFs carry higher risk than most mutual funds, and the capital can fall in value. The minimum investment is ₹10 lakh across the SIF strategies of one fund house.',
   },
   {
-    slug: 'alternative-investment-funds-services-in-burhanpur', name: 'Alternative Investment Funds', icon: 'alternative-funds', image: 'alternative-funds', layout: 'simple',
+    slug: 'alternative-investment-funds-services-in-burhanpur', name: 'Alternative Investment Funds', icon: 'alternative-funds', image: 'alternative-funds', ratio: 1.6, layout: 'simple',
     short: 'With a minimum investment of ₹1 Crore, alternative investment funds help investors explore investment opportunities beyond traditional markets.',
     meta: 'Alternative Investment Funds (AIF) in Burhanpur and Khandwa: minimum ₹1 crore, categories I, II and III, risks and features explained.',
     intro: ['AIFs are privately pooled investment vehicles that collect funds from investors and deploy them into specified assets as per the fund’s strategy. These funds can focus on equity, debt, real estate, or other alternative assets, offering a structured approach to diversification.'],
@@ -236,7 +236,7 @@ export const SERVICES = [
     closing: CLOSING,
   },
   {
-    slug: 'national-pension-scheme-nps', name: 'National Pension Scheme (NPS)', icon: 'nps', image: 'nps', layout: 'simple',
+    slug: 'national-pension-scheme-nps', name: 'National Pension Scheme (NPS)', icon: 'nps', image: 'nps', ratio: 1.5, layout: 'simple',
     short: 'The National Pension Scheme (NPS) stands as a cornerstone for a stable retirement, offering a structured approach to safeguard your financial future.',
     meta: 'National Pension Scheme (NPS) help in Khandwa: Tier-I and Tier-II accounts, investment choices and tax benefits explained simply.',
     intro: ['The National Pension Scheme (NPS) stands as a cornerstone for a stable retirement, offering a structured approach to safeguard your financial future.'],

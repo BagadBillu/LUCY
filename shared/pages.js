@@ -1,7 +1,7 @@
 // Title and description of every page (browser tab, Google and WhatsApp previews), and
 // the list of addresses that exist. The browser and the server both use it.
 import { SERVICES } from './content/services.js';
-import { CALCULATORS } from './content/calculators.js';
+import { CALCULATORS, calculatorByPath } from './content/calculators.js';
 import { CATEGORIES } from './amfi.js';
 
 const BRAND = 'Alpha Moneyplant';
@@ -11,7 +11,7 @@ const PAGES = {
   '/': HOME,
   '/about-us': ['About Us', 'Learn about our mission, values, and the people helping you build long-term financial confidence since 2003.'],
   '/services': ['Our Services', 'Mutual funds, PMS, SIF, AIF, insurance, bonds, corporate FDs, child education planning and NPS in one place.'],
-  '/tools/calculators': ['Financial Calculators', 'Free SIP, step-up SIP, lumpsum, crorepati, SWP, STP, EMI and income tax calculators.'],
+  '/tools/calculators': ['Financial Calculators', 'Free SIP, step-up, lumpsum, crorepati, SWP, STP, EMI, tax, retirement, education and goal planning calculators.'],
   '/tools/financial-health': ['Check Your Financial Health', 'Answer ten simple yes or no questions and see how prepared you are for emergencies, goals and retirement.'],
   '/tools/risk-profile': ['Risk Profile', 'Ten quick questions to find out how much investment risk suits you.'],
   '/tools/useful-links': ['Useful Links', 'Online KYC, Aadhaar, SEBI, AMFI, IRDAI, CAMS, KFintech, BSE and NSE in one place.'],
@@ -46,8 +46,7 @@ export function pageFor(address, { posts = [], fund } = {}) {
   if (/^\/pay\/[A-Za-z0-9_]+$/.test(path)) return out('Payment', HOME.description, { private: true });
   const service = SERVICES.find((s) => path === `/${s.slug}`);
   if (service) return out(service.title || service.name, service.meta, { image: `/images/service-${service.image}.webp` });
-  const calc = CALCULATORS.find((c) => path === `/tools/calculators/${c.slug}`);
-  if (calc) return out(calc.name, calc.text);
+  if (Object.hasOwn(calculatorByPath, path)) return out(calculatorByPath[path].title, calculatorByPath[path].text);
   const cat = CATEGORIES.find((c) => path === `/performance/fund-performance/${c.key}`);
   if (cat) return out(`${cat.label} – NAV and Returns`, `NAV and 1, 3 and 5-year returns of every ${cat.label} Regular plan, from official AMFI data.`);
   if (/^\/mutual-funds\/\d+$/.test(path)) return fund ? out(fund.name, `${fund.name}: latest NAV, returns, charges and commission. Invest by SIP or lumpsum.`) : { ...out('Fund not found', HOME.description), found: false };
@@ -59,6 +58,6 @@ export function pageFor(address, { posts = [], fund } = {}) {
 export const sitemapPaths = () => [
   ...Object.keys(PAGES).filter((p) => p !== '/login'),
   ...SERVICES.map((s) => `/${s.slug}`),
-  ...CALCULATORS.map((c) => `/tools/calculators/${c.slug}`),
+  ...CALCULATORS.map((c) => c.path).filter((p) => !Object.hasOwn(PAGES, p)),
   ...CATEGORIES.map((c) => `/performance/fund-performance/${c.key}`),
 ];

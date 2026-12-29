@@ -19,6 +19,7 @@ const RiskProfile = lazy(() => import('./pages/RiskProfile.jsx'));
 const UsefulLinks = lazy(() => import('./pages/UsefulLinks.jsx'));
 const PayPremium = lazy(() => import('./pages/PayPremium.jsx'));
 const FundPerformance = lazy(() => import('./pages/FundPerformance.jsx'));
+const Performance = lazy(() => import('./pages/Performance.jsx'));
 const FundCategory = lazy(() => import('./pages/FundCategory.jsx'));
 const Fund = lazy(() => import('./pages/Fund.jsx'));
 const TopFunds = lazy(() => import('./pages/TopFunds.jsx'));
@@ -111,6 +112,7 @@ export default function App() {
               <Route path="/tools/useful-links" element={<UsefulLinks />} />
               <Route path="/tools/pay-premium-online" element={<PayPremium />} />
               <Route path="/tools/top-funds" element={<TopFunds />} />
+              {['sip', 'stp', 'swp', 'scheme'].map((k) => <Route key={k} path={`/performance/${k}-performance`} element={<Performance key={k} tool={`${k}-performance`} />} />)}
               <Route path="/performance/fund-performance" element={<FundPerformance />} />
               <Route path="/performance/fund-performance/:category" element={<FundCategory />} />
               <Route path="/mutual-funds/:code" element={<Fund />} />

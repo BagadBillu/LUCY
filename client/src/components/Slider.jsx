@@ -1,4 +1,5 @@
-// A number box and a slider that always show the same value.
+// A number box and a slider that always show the same value. `slide`: where the slider ends
+// when larger numbers are allowed only by typing them, so that normal amounts are easy to set.
 import { useId, useState } from 'react';
 import { number } from '@shared/money.js';
 
@@ -19,14 +20,15 @@ export function NumberBox({ value, onChange, min, max, step = 1, money, classNam
   );
 }
 
-export default function Slider({ label, value, onChange, min, max, step = 1, money, unit, hint, boxClass }) {
+export default function Slider({ label, value, onChange, min, max, step = 1, money, unit, hint, boxClass, slide }) {
   const id = useId();
-  const fill = max > min ? ((value - min) / (max - min)) * 100 : 0;
+  const end = Math.min(slide ?? max, max);
+  const fill = end > min ? ((value - min) / (end - min)) * 100 : 0;
   const says = `${money ? 'Rs. ' : ''}${number(value, Number.isInteger(value) ? 0 : 2)}${unit ? ` ${unit}` : ''}`;
   return (
     <div className="slider">
       <div className="slider-top"><label htmlFor={id}>{label}</label><div className="slider-box"><NumberBox id={id} value={value} onChange={onChange} min={min} max={max} step={step} money={money} className={`num-box ${boxClass || ''} ${money ? 'wide' : ''}`} /></div></div>
-      <input type="range" className="range" style={{ '--fill': `${Math.min(Math.max(fill, 0), 100)}%` }} min={min} max={max} step={step} value={value} aria-label={`${label} slider`} aria-valuetext={says} onChange={(e) => onChange(Number(e.target.value))} />
+      <input type="range" className="range" style={{ '--fill': `${Math.min(Math.max(fill, 0), 100)}%` }} min={min} max={end} step={step} value={Math.min(value, end)} aria-label={`${label} slider`} aria-valuetext={says} onChange={(e) => onChange(Number(e.target.value))} />
       {hint && <p className="hint">{hint}</p>}
     </div>
   );

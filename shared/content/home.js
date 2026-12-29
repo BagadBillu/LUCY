@@ -13,7 +13,7 @@ export const STORY = [
 export const MISSION = 'Our mission is to make financial stability and growth accessible to every Indian by offering tailored financial services and knowledge. We aim to empower individuals through financial education and personalized services, creating a path to financial well-being.';
 export const VISION = 'Our vision is to be the leading provider of holistic financial services in India, transforming lives through financial empowerment. We aspire to set new standards in the financial industry, ensuring that every individual has the opportunity to secure their financial future.';
 export const VALUES = 'Our core values revolve around empowerment, integrity, client-centricity, innovation, excellence, team spirit, and sustainability. We empower individuals, operate with integrity and transparency, and prioritize our clients’ welfare above everything else.';
-export const TEAM_TEXT = 'Our team of financial and technology professionals is dedicated to helping clients grow, protect, and manage their money with confidence and care.';
+export const TEAM_TEXT = 'Our team of financial and technology professionals is dedicated to helping clients grow, protect, and manage their wealth with confidence and care.';
 
 export const STRENGTHS = {
   intro: ['There’s no shortage of investment apps and financial services in Burhanpur today. What people look for is someone who knows your situation, picks up your call, and gives you a straight answer.', 'Here’s what we bring to that relationship:'],

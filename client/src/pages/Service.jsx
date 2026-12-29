@@ -40,7 +40,7 @@ export default function Service({ service: s }) {
       <Banner title={s.name} bannerOnly />
       <article className="inner">
         <div className="wrap svc-top">
-          <div className="svc-pic"><img src={`/images/service-${s.image}.webp`} alt="" width="640" height="582" fetchPriority="high" /></div>
+          <div className="svc-pic"><img src={`/images/service-${s.image}.webp`} alt="" width="640" height="582" style={{ '--ratio': s.ratio }} fetchPriority="high" /></div>
           <div className="stack g3"><h1>{s.title || s.name}</h1>{s.intro.map((t) => <p key={t}>{t}</p>)}<Btn to={cta.to}>{cta.label}</Btn></div>
         </div>
         {s.why && (

@@ -35,7 +35,7 @@ export function Banner({ title, bannerOnly }) {
   const T = bannerOnly ? 'p' : 'h1';
   return (
     <section className="sec banner">
-      <div className="banner-in"><div className="banner-glow" /><div className="banner-waves" /><T className="banner-title">{title}</T></div>
+      <div className="banner-in"><div className="banner-waves" /><div className="banner-glow" /><T className="banner-title">{title}</T></div>
     </section>
   );
 }

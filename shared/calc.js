@@ -80,6 +80,42 @@ export function retirementCorpus({ age, retireAge, lifeAge, monthlyToday, inflat
   return { corpus: firstYear * factor, monthlyAtRetirement: firstYear / 12, yearsToGo, yearsAfter };
 }
 
+// The whole retirement plan: what to save now, and how the money is used up afterwards.
+export function retirementPlan({ age, retireAge, lifeAge, monthlyToday, inflationPct, preReturnPct, postReturnPct }) {
+  const need = retirementCorpus({ age, retireAge, lifeAge, monthlyToday, inflationPct, postReturnPct });
+  const save = sipForTarget(need.corpus, preReturnPct, need.yearsToGo);
+  return { ...need, sip: save.monthly, lumpsum: presentValue(need.corpus, preReturnPct, need.yearsToGo), series: useUp(need.corpus, need.monthlyAtRetirement * 12, inflationPct, postReturnPct, need.yearsAfter) };
+}
+export const presentValue = (amount, ratePct, years) => amount / Math.pow(1 + ratePct / 100, years);
+
+// Money used up year by year: the expense is taken at the start of each year and rises with
+// inflation; what is left earns the return. `balance` is what is there at the start of the year.
+function useUp(corpus, firstYear, inflationPct, ratePct, years) {
+  let balance = corpus;
+  return Array.from({ length: Math.max(Math.round(years), 0) }, (_, k) => {
+    const expense = firstYear * Math.pow(1 + inflationPct / 100, k);
+    const row = { year: k + 1, expense, balance };
+    balance = Math.max((balance - expense) * (1 + ratePct / 100), 0);
+    return row;
+  });
+}
+
+// Life cover a family needs: loans to repay, plus household expenses that rise with
+// inflation while the part of the money not yet spent earns the FD rate.
+export function lifeCover({ loan, monthlyExpense, fdPct, inflationPct, years }) {
+  const household = retirementCorpus({ age: 0, retireAge: 0, lifeAge: years, monthlyToday: monthlyExpense, inflationPct, postReturnPct: fdPct }).corpus;
+  return { loan, household, cover: loan + household, series: useUp(household, monthlyExpense * 12, inflationPct, fdPct, years) };
+}
+
+// The same SIP to the same end date, started `delayMonths` later.
+export function delayCost(amount, ratePct, years, delayMonths) {
+  const now = sip(amount, ratePct, years);
+  const late = sip(amount, ratePct, Math.max(years - delayMonths / 12, 0));
+  const i = monthly(ratePct);
+  const series = yearEnds(months(years)).map((m) => ({ year: m / 12, now: amount * sipFactor(i, m), later: amount * sipFactor(i, Math.max(m - delayMonths, 0)) }));
+  return { invested: now.invested, value: now.value, later: late.value, cost: now.value - late.value, notInvested: now.invested - late.invested, series };
+}
+
 export function swp(corpus, withdrawal, ratePct, years) {
   const i = monthly(ratePct);
   const n = months(years);

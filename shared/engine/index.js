@@ -5,6 +5,7 @@ import { accountRoutes } from './accounts.js';
 import { investingRoutes } from './investing.js';
 import { marketRoutes } from './market.js';
 import { officeRoutes } from './office.js';
+import { performanceRoutes } from './performance.js';
 import { createCaptcha } from '../captcha.js';
 
 export { HttpError };
@@ -18,6 +19,7 @@ export function createEngine(deps) {
   accountRoutes(ctx, on);
   investingRoutes(ctx, on);
   marketRoutes(ctx, on);
+  performanceRoutes(ctx, on);
   on('GET', '/meta', () => ({ mode: ctx.config.exchangeMode, exchanges: ctx.exchanges, defaultExchange: ctx.config.defaultExchange, setupNeeded: !ctx.db.find('users', (u) => u.role === 'admin'), today: ctx.today(), navDate: ctx.funds.asOf() }));
 
   function whoIs(token) {

@@ -155,9 +155,9 @@ function Footer() {
           <div>
             <h2>Contact Us</h2>
             <ul className="foot-contact">
-              <li><span><Icon name="phone-fill" size={16} /></span><div>{site.phones.map((p) => <a key={p} href={`tel:${p}`}>{phoneText(p)}</a>)}</div></li>
-              <li><span><Icon name="mail-fill" size={16} /></span><div><a href={`mailto:${site.email}`}>{site.email}</a></div></li>
-              <li><span><Icon name="pin-fill" size={16} /></span><div><Out to={mapLink(site.mapQuery)}>{site.address}</Out></div></li>
+              <li><span><Icon name="phone-fill" size={18} /></span><div>{site.phones.map((p) => <a key={p} href={`tel:${p}`}>{phoneText(p)}</a>)}</div></li>
+              <li><span><Icon name="mail-fill" size={18} /></span><div><a href={`mailto:${site.email}`}>{site.email}</a></div></li>
+              <li><span><Icon name="pin-fill" size={18} /></span><div><Out to={mapLink(site.mapQuery)}>{site.address}</Out></div></li>
             </ul>
           </div>
         </div>
